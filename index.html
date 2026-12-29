@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="微生物宏基因组数据分析基础，黄利东。" name="description"/>
+<meta content="黄利东" name="author"/>
+<meta content="light" name="color-scheme"/>
+<title>微生物宏基因组数据分析基础｜黄利东</title>
+<link href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='16'%20fill='%230c252b'/%3E%3Cpath%20d='M17%2019c15%205%2015%2021%2030%2026M47%2019c-15%205-15%2021-30%2026'%20fill='none'%20stroke='%238be0ce'%20stroke-width='5'%20stroke-linecap='round'/%3E%3Cpath%20d='M22%2029h20M24%2039h16'%20stroke='%23ffae8f'%20stroke-width='4'%20stroke-linecap='round'/%3E%3C/svg%3E" rel="icon"/>
+<link href="vendor/reveal/reset.css" rel="stylesheet"/>
+<link href="vendor/reveal/reveal.css" rel="stylesheet"/>
+<link href="assets/css/base.css" rel="stylesheet"/>
+<link href="assets/css/slides.css" rel="stylesheet"/>
+<link href="assets/css/workbook.css" rel="stylesheet"/>
+<link href="assets/css/print.css" media="print" rel="stylesheet"/>
+</head>
+<body>
+<div aria-label="演示工具栏" class="deck-toolbar" id="deck-toolbar">
+<button class="tool-btn" id="btn-labs" type="button" title="按章节查找可编辑的计算示例">演算表</button>
+<button class="tool-btn" id="btn-map" title="分析流程图" type="button">流程图</button>
+<button aria-controls="deck-menu" aria-expanded="false" class="tool-btn" id="btn-menu" title="打开课件目录（M）" type="button">
+<span aria-hidden="true" class="icon"><i></i><i></i><i></i></span>
+<span>目录</span>
+</button>
+<button class="tool-btn" id="btn-full" title="切换全屏（F）" type="button">
+<span aria-hidden="true">⤢</span>
+<span>全屏</span>
+</button>
+</div>
+<div class="reveal">
+<div class="slides">
+<section aria-label="封面" class="cover" data-nav="微生物宏基因组数据分析基础" data-part="测序基础" id="s01-cover">
+<div class="cover-inner">
+<h1 class="cover-title"><span>微生物宏基因组</span>数据分析基础</h1>
+<div aria-hidden="true" class="cover-rule"></div>
+<div class="cover-byline">
+<span class="cover-author">黄利东</span>
+<time class="cover-date" id="cover-date"></time>
+</div>
+</div>
+</section>
+<section aria-label="宏基因组测序的研究对象" class="theme-neutral definitions" data-nav="宏基因组测序的研究对象" data-part="测序基础" id="s02-three-questions">
+<header class="slide-head"><div class="kicker">测序基础</div>
+<h2>宏基因组测序的<em>研究对象</em></h2>
+</header>
+<p class="intro">一份样本中，微生物群落的遗传物质总和称为<strong>宏基因组</strong>。</p>
+<dl class="facts"><div><dt>分离株全基因组测序</dt><dd>以单一菌株为对象，重建它的基因组，分析它携带的基因。</dd></div><div><dt>扩增子测序</dt><dd>扩增并读取特定的标记片段，如 16S rRNA 基因片段，用于比较微生物组成。</dd></div><div><dt>宏基因组测序</dt><dd>以土壤等样本中的混合 DNA 为对象，随机测序，推断微生物组成和功能潜力。</dd></div></dl>
+<footer class="folio"><span class="folio-num"></span></footer>
+</section>
+<section aria-label="文库分子与双端测序" class="theme-neutral library" data-nav="文库分子与双端测序" data-part="测序基础" id="s06c-library-structure">
+<header class="slide-head"><div class="kicker">测序基础</div>
+<h2>文库分子与<em>双端测序</em></h2>
+</header>
+<p class="intro">短读长测序前，样本 DNA 被分成小片段，两端加上接头。这批分子组成文库。</p><div aria-label="双端文库示意图，插入的样本 DNA 位于中间，两侧是测序引物结合位点和带样本标签的接头。" class="lib-molecule" role="img">
+<div class="lib-seg adapter">接头<small>样本标签</small></div>
+<div class="lib-seg site">Read 1<small>引物结合位点</small></div>
+<div class="lib-seg insert">插入 DNA<small>来自样本的片段</small></div>
+<div class="lib-seg site">Read 2<small>引物结合位点</small></div>
+<div class="lib-seg adapter">接头<small>样本标签</small></div>
+</div><p class="caption">双端文库结构示意</p>
+<dl class="facts"><div><dt>接头与标签</dt><dd>接头提供测序起点。样本标签（Index）用于区分混在一起测序的不同样本。</dd></div><div><dt>读段（read）</dt><dd>测序仪沿 DNA 片段读出一串碱基。每次从一端读出的序列称为一条读段。</dd></div><div><dt>双端读段</dt><dd>同一片段从两端各读一次，得到一对读段，分别记为 R1 和 R2。</dd></div></dl>
+<footer class="folio"><span class="folio-num"></span><button data-reading="library" type="button">建库与测序原理</button></footer>
+</section>
+<section aria-label="FASTQ 中的序列和质量值" class="theme-neutral" data-nav="FASTQ 中的序列和质量值" data-part="测序基础" id="s07-fastq">
+<header class="slide-head"><div class="kicker">测序基础</div>
+<h2>FASTQ 中的<em>序列和质量值</em></h2>
+</header>
+<p class="intro">FASTQ 文件把一条读段的序列和每个碱基的质量值保存在同一条记录里。</p><div aria-label="FASTQ 四行记录示意" class="fastq-record">
+<code>@A1/1</code><span>读段标识，/1 在这里代表 R1</span>
+<code>GATCGATCGATCGATCGT<mark>A</mark>CG</code><span>碱基序列</span>
+<code>+</code><span>分隔行</span>
+<code>IIIIIIIIIIIIIIIIII<mark>#</mark>II</code><span>质量字符与上方碱基一一对应</span>
+</div><p class="insight">质量值 Q 越高，碱基判读出错的概率越低。<strong>Q30</strong> 对应的估计错误率为 <strong>0.1%</strong>。</p>
+<footer class="folio"><span class="folio-num"></span><span class="ref">FASTQ 格式示意</span><button data-reading="quality" type="button">质量值与错误率</button></footer>
+</section>
+<section aria-label="宏基因组分析流程图" class="theme-neutral compact" data-nav="宏基因组分析流程图" data-part="测序基础" id="s04-pipeline-map">
+<header class="slide-head"><div class="kicker">测序基础</div>
+<h2>宏基因组分析<em>流程图</em></h2>
+</header>
+<div class="pipeline-canvas">
+<svg aria-hidden="true" class="pipeline-svg" fill="none" viewbox="0 0 1424 610">
+<defs>
+<marker id="arrInk" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="7.5" refy="5" viewbox="0 0 10 10"><path d="M1 1 8.5 5 1 9" fill="none" stroke="#496965" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"></path></marker>
+<marker id="arrAmber" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="7.5" refy="5" viewbox="0 0 10 10"><path d="M1 1 8.5 5 1 9" fill="none" stroke="#997349" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"></path></marker>
+</defs>
+<!-- backbone -->
+<path d="M188 49h22" marker-end="url(#arrInk)" stroke="#496965" stroke-linecap="round" stroke-width="2.7"></path><path d="M404 49h22" marker-end="url(#arrInk)" stroke="#496965" stroke-linecap="round" stroke-width="2.7"></path><path d="M620 49h22" marker-end="url(#arrInk)" stroke="#496965" stroke-linecap="round" stroke-width="2.7"></path><path d="M836 49h22" marker-end="url(#arrInk)" stroke="#496965" stroke-linecap="round" stroke-width="2.7"></path>
+<!-- catalog branches: down to row 2 -->
+<path d="M956 84V110" stroke="#496965" stroke-linecap="round" stroke-width="2.7"></path>
+<path d="M228 110v50" marker-end="url(#arrInk)" stroke="#496965" stroke-linecap="round" stroke-width="2.7"></path><path d="M712 110v50" marker-end="url(#arrInk)" stroke="#496965" stroke-linecap="round" stroke-width="2.7"></path><path d="M1196 110v50" marker-end="url(#arrInk)" stroke="#496965" stroke-linecap="round" stroke-width="2.7"></path>
+<path d="M228 110h968" stroke="#496965" stroke-linecap="round" stroke-width="2.7"></path>
+<!-- taxonomy + function → association -->
+<path d="M712 362v47" marker-end="url(#arrAmber)" stroke="#8a826e" stroke-linecap="round" stroke-width="2.6"></path><path d="M1196 362v47" marker-end="url(#arrAmber)" stroke="#8a826e" stroke-linecap="round" stroke-width="2.6"></path>
+</svg>
+<button aria-label="原始读段" class="pnode p1" data-jump="s07-fastq" type="button">
+<span class="pn-code">FASTQ</span><span class="pn-name">原始读段</span>
+</button>
+<button aria-label="数据质控" class="pnode p2" data-jump="s08a-qc-purpose" type="button">
+<span class="pn-code">01</span><span class="pn-name">数据质控</span>
+</button>
+<button aria-label="序列组装" class="pnode p3" data-jump="s10-assembly" type="button">
+<span class="pn-code">02</span><span class="pn-name">序列组装</span>
+</button>
+<button aria-label="基因预测" class="pnode p4" data-jump="s12-gene-prediction" type="button">
+<span class="pn-code">03</span><span class="pn-name">基因预测</span>
+</button>
+<button aria-label="基因去冗余" class="pnode p5" data-jump="s13-unigenes" type="button">
+<span class="pn-code">03</span><span class="pn-name">基因去冗余</span>
+</button>
+<a aria-label="基因丰度" class="branch-card theme-gene" data-jump="s14-abundance" href="#/s14-abundance" id="map-gene">
+<span class="bc-top"><span>03</span><span class="bc-go">↗</span></span>
+<h3>基因丰度</h3>
+<p>比较基因的相对丰度和检出情况。</p>
+</a>
+<a aria-label="群落组成" class="branch-card theme-tax" data-jump="s03-taxonomy" href="#/s03-taxonomy" id="map-tax">
+<span class="bc-top"><span>04</span><span class="bc-go">↗</span></span>
+<h3>群落组成</h3>
+<p>识别微生物类群，比较样本间的差异。</p>
+</a>
+<a aria-label="功能注释" class="branch-card theme-function" data-jump="s26-annotation" href="#/s26-annotation" id="map-function">
+<span class="bc-top"><span>05</span><span class="bc-go">↗</span></span>
+<h3>功能注释</h3>
+<p>根据基因序列推断群落的功能潜力。</p>
+</a>
+<a aria-label="物种与功能关联" class="branch-card theme-link" data-jump="s30-species-function-join" href="#/s30-species-function-join" id="map-link">
+<span class="bc-top"><span>06</span><span class="bc-go">↗</span></span>
+<div class="bc-body-row"><h3>物种与功能关联</h3></div>
+<p>按基因编号关联分类与功能注释，比较各类群对同一功能的贡献。</p>
+</a>
+<p class="map-legend">六个分析模块</p>
+<div class="map-side-note">同一份基因目录可以回答三个问题。哪些基因多？它们来自哪些类群？这些基因可能承担什么功能？</div>
+</div>
+<footer class="folio"><span class="folio-num"></span></footer>
+</section>
+<section aria-label="原始读段的质量控制" class="theme-qc" data-nav="原始读段的质量控制" data-part="01 · 数据质控" id="s08a-qc-purpose">
+<header class="slide-head"><div class="kicker">01 · 数据质控</div>
+<h2>原始读段的<em>质量控制</em></h2>
+</header>
+<p class="intro">原始读段可能含有接头、低质量碱基或宿主 DNA。质控后保留的读段称为 clean reads。</p>
+<dl class="facts"><div><dt>去接头</dt><dd>当插入片段较短时，测序仪可能读到另一端的接头。这部分人工序列会干扰组装。</dd></div><div><dt>质量修剪</dt><dd>根据碱基质量值修剪读段末端，过滤过短或整体质量较差的读段。</dd></div><div><dt>去宿主</dt><dd>对宿主相关样本，可借助宿主参考基因组识别并过滤疑似宿主来源的读段。</dd></div></dl><p class="insight">采样、DNA 提取和建库也会影响群落组成。序列质控只能处理其中一部分偏差。</p>
+<footer class="folio"><span class="folio-num"></span><button data-reading="bias" type="button">样本与技术偏差</button></footer>
+</section>
+<section aria-label="质控统计表中的数据量与质量" class="theme-qc" data-nav="质控统计表中的数据量与质量" data-part="01 · 数据质控" id="s08-qc">
+<header class="slide-head"><div class="kicker">01 · 数据质控</div>
+<h2>质控统计表中的<em>数据量与质量</em></h2>
+</header>
+<p class="intro">A1 是一份样本，R1 和 R2 是同一批片段的两个测序端。A1 有 48,936,992 对读段，合计约 <strong>143.1 亿个碱基</strong>。</p>
+<table class="numbers">
+<thead>
+<tr><th>样本</th><th>R1 读段数</th><th>R2 读段数</th><th>&gt;Q30 占比</th><th>GC 含量</th><th>总碱基数（G）</th></tr></thead>
+<tbody>
+<tr class="selected"><td>A1</td><td>48,936,992</td><td>48,936,992</td><td>93.70%</td><td>63.63%</td><td>14.31</td></tr>
+<tr><td>A2</td><td>38,672,806</td><td>38,672,806</td><td>93.76%</td><td>63.04%</td><td>11.32</td></tr>
+<tr><td>A3</td><td>59,336,041</td><td>59,336,041</td><td>95.84%</td><td>63.86%</td><td>17.56</td></tr></tbody></table><p class="insight">A1 中质量值大于 30 的碱基占 93.70%，G 和 C 两种碱基合计占 63.63%。两个比例的分母都是碱基总数。</p>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 4 页</span><button data-picture="assets/report/fig-06.png" type="button">完整统计表</button></footer>
+</section>
+<section aria-label="短读段怎样拼成连续序列（Contig）" class="theme-assembly" data-nav="短读段怎样拼成连续序列（Contig）" data-part="02 · 序列组装" id="s10-assembly">
+<header class="slide-head"><div class="kicker">02 · 序列组装</div>
+<h2>短读段怎样拼成<em>连续序列</em></h2>
+</header>
+<p class="intro">Contig 源自 contiguous，意为连续相接，指重叠读段拼成的连续 DNA 序列。</p>
+<div class="spread short">
+<div class="visual"><div class="sequence"><small>序列重叠示意</small><pre>AT<mark>GCGT</mark>
+  <mark>GCGT</mark>AC</pre><pre>ATGCGTAC</pre></div></div>
+<div class="explain"><div><h3>重叠部分</h3><p>两条读段各长 6 个碱基，共享的 GCGT 只算一次。拼接长度为 6 + 6 − 4 = 8 个碱基。</p></div><div><h3>组装断点</h3><p>多个位置可能具有相同的重复序列。读段覆盖不足时，也可能无法判断下一段接在哪里。</p></div></div></div><p class="insight">一个基因组通常会拼成多条 contig。每条 contig 可能只覆盖基因组的一小部分。</p>
+<footer class="folio"><span class="folio-num"></span><button data-reading="kmer" type="button">k-mer 与组装图</button><button data-picture="assets/report/fig-07.png" type="button">长度分布图</button></footer>
+</section><section aria-label="组装连续性指标 N50" class="theme-assembly" data-nav="组装连续性指标 N50" data-part="02 · 序列组装" id="s11a-n50-example">
+<header class="slide-head"><div class="kicker">02 · 序列组装</div>
+<h2>组装连续性指标 <em>N50</em></h2>
+</header>
+<p class="intro">从长到短累加，首次达到或超过总长一半时，<strong>当前 contig 的长度</strong>就是 N50。</p>
+<table class="numbers">
+<thead>
+<tr><th>顺序</th><th>长度（bp）</th><th>累计长度（bp）</th><th>占总长比例</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>900</td><td>900</td><td>45%</td></tr>
+<tr class="selected"><td>2</td><td>700</td><td>1,600</td><td>80%</td></tr>
+<tr><td>3</td><td>300</td><td>1,900</td><td>95%</td></tr>
+<tr><td>4</td><td>100</td><td>2,000</td><td>100%</td></tr></tbody></table><p class="insight">总长为 2,000 bp，一半为 1,000 bp。加到第二条时累计长度达到 1,600 bp，因此 <strong>N50 为 700 bp</strong>。</p>
+<footer class="folio"><span class="folio-num"></span><span class="ref">计算示例 · bp 表示碱基对</span><button data-jump="s11c-n50-use" type="button">N50 用途</button></footer>
+</section><section aria-label="N50 有什么用？" class="lesson-slide theme-assembly" data-nav="N50 有什么用？" data-part="02 · 序列组装" id="s11c-n50-use">
+<header class="slide-head"><div class="kicker">02 · 序列组装</div><h2>N50 有什么用？</h2></header>
+<p class="intro">N50 用一个长度概括组装片段的连续程度，回答“至少一半的组装碱基，落在多长或更长的 contig 里”。</p><div class="lesson-grid"><article class="lesson-card"><h3>如何读 N50</h3><p>本例 N50 = 700 bp，表示按长度从大到小排列后，累计覆盖到总碱基数一半时的 contig 长度为 700 bp。至少一半的组装碱基位于长度 ≥700 bp 的 contig 中。</p></article><article class="lesson-card"><h3>它能比较什么？</h3><p>在样本、组装程序和过滤条件相近时，较大的 N50 通常表示片段较少、组装更连续，后续识别完整基因或基因邻域会更方便。</p></article><article class="lesson-card"><h3>它不能证明什么？</h3><p>N50 大不等于组装准确、完整，也不等于基因组已拼完整。去掉很多短 contig 也会抬高 N50，需同时查看总长度、contig 数、长度分布和完整度指标。</p></article><article class="lesson-card"><h3>比较时先对齐条件</h3><p>比较不同样本前，确认使用相同的组装和筛选流程。否则 N50 的差异可能来自参数或过滤阈值，而不是样本本身。</p></article></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">计算定义与解释 · NCBI Genome Glossary</span></footer>
+</section>
+<section aria-label="组装统计表中的长度指标" class="theme-assembly" data-nav="组装统计表中的长度指标" data-part="02 · 序列组装" id="s11b-n50-limits">
+<header class="slide-head"><div class="kicker">02 · 序列组装</div>
+<h2>组装统计表中的<em>长度指标</em></h2>
+</header>
+<p class="intro">A1 样本组装得到 32,047 条 contig，合计约 2,596 万个碱基对。</p>
+<table class="numbers">
+<thead>
+<tr><th>样本</th><th>contig 数量</th><th>总长（bp）</th><th>平均长度（bp）</th><th>最长（bp）</th><th>N50（bp）</th></tr></thead>
+<tbody>
+<tr class="selected"><td>A1</td><td>32,047</td><td>25,964,143</td><td>810.19</td><td>30,674</td><td>780</td></tr>
+<tr><td>A2</td><td>18,868</td><td>14,668,809</td><td>777.44</td><td>10,144</td><td>755</td></tr>
+<tr><td>A3</td><td>49,772</td><td>40,694,051</td><td>817.61</td><td>31,818</td><td>774</td></tr></tbody></table><p class="insight">A1 中至少一半的组装碱基位于长度不小于 780 bp 的 contig 上。过滤短片段也可能提高 N50，因此还要结合总长度和筛选条件判断。</p>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 5 页</span><button data-picture="assets/report/fig-08.png" type="button">完整统计表</button></footer>
+</section>
+<section aria-label="基因预测与开放读码框" class="theme-gene" data-nav="基因预测与开放读码框" data-part="03 · 基因与丰度" id="s12-gene-prediction">
+<header class="slide-head"><div class="kicker">03 · 基因与丰度</div>
+<h2>基因预测与<em>开放读码框</em></h2>
+</header>
+<div class="spread diagram">
+<div class="visual"><svg aria-label="同一条 contig 上不同方向的开放读码框示意" role="img" viewbox="0 0 660 246">
+<g font-family="Noto Sans SC Deck, sans-serif">
+<text fill="#8a9a96" font-family="monospace" font-size="17" x="8" y="43">+2</text>
+<text fill="#8a9a96" font-family="monospace" font-size="17" x="8" y="82">+1</text>
+<text fill="#8a9a96" font-family="monospace" font-size="17" x="8" y="182">−1</text>
+<path d="M298 18H467L489 32 467 46H298Z" fill="#f6d796" stroke="#bd8125" stroke-width="1.6"></path>
+<text fill="#744b0d" font-size="19" font-weight="650" x="314" y="38">ORF 2 · 正链</text>
+<path d="M70 57H246L270 72 246 88H70Z" fill="#db6b52"></path>
+<text fill="#fff9ee" font-size="20" font-weight="650" x="88" y="79">ORF 1 · 正链</text>
+<text fill="#a94b36" font-family="monospace" font-size="16" font-weight="600" x="72" y="108">ATG</text>
+<text fill="#a94b36" font-family="monospace" font-size="16" font-weight="600" x="227" y="108">TAA</text>
+<path d="M538 57H603L627 72 603 88H538Z" fill="#f8e0d8" stroke="#d95e46" stroke-dasharray="6 5" stroke-width="1.8"></path>
+<text fill="#9a4634" font-size="18" font-weight="600" x="549" y="79">被截断</text>
+<rect fill="#17383c" height="34" rx="12" width="620" x="20" y="116"></rect>
+<path d="M52 116v34M91 116v34M130 116v34M169 116v34M208 116v34M247 116v34M286 116v34M325 116v34M364 116v34M403 116v34M442 116v34M481 116v34M520 116v34M559 116v34M598 116v34" opacity=".36" stroke="#7ba39c" stroke-width="1"></path>
+<text fill="#ecf4e8" font-size="21" font-weight="570" letter-spacing="1" text-anchor="middle" x="330" y="139">contig · 连续 DNA（示意）</text>
+<path d="M478 161H300L276 178 300 195H478Z" fill="#81b5d2"></path>
+<text fill="#153d55" font-size="19" font-weight="650" x="322" y="184">ORF 3 · 反链</text>
+<text fill="#3b677f" font-family="monospace" font-size="16" font-weight="600" x="482" y="213">反向读码框 −1</text>
+<text fill="#647774" font-size="19" x="22" y="230"></text>
+</g>
+</svg></div>
+<div class="explain"><div><h3>开放读码框（ORF）</h3><p>按三个碱基一组读取 DNA 时，一段中途没有终止信号的序列可能编码蛋白质。</p></div><div><h3>基因预测</h3><p>一条 contig 上可预测出多个候选基因。图中箭头表示读取方向，正反两条链都可能有基因。</p></div><div><h3>预测结果</h3><p>每个候选基因有位置、方向和序列。靠近 contig 末端的基因可能不完整。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">基因位置示意</span><button data-picture="assets/report/fig-09.png" type="button">基因预测统计表</button><button data-reading="orf" type="button">编码与非编码基因</button></footer>
+</section>
+<section aria-label="非冗余基因目录" class="theme-gene" data-nav="非冗余基因目录" data-part="03 · 基因与丰度" id="s13-unigenes">
+<header class="slide-head"><div class="kicker">03 · 基因与丰度</div>
+<h2>非冗余<em>基因目录</em></h2>
+</header>
+<p class="intro">不同样本可能含有相同或高度相似的基因。将它们聚成一簇，每簇选一条代表序列（Unigene），各样本就有了共同的比较对象。</p>
+<dl class="facts"><div><dt>聚类依据</dt><dd>示例采用 95% 的序列相似度和 90% 的比对覆盖度。这两个阈值影响哪些序列会归为一簇。</dd></div><div><dt>目录规模</dt><dd>原表共列出 <strong>896,995</strong> 条代表序列，平均长度为 546.51 bp。</dd></div><div><dt>样本定量</dt><dd>把每个样本的质控读段比对回同一份目录，统计每条代表序列对应的读段数。</dd></div></dl>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 6 页</span><button data-picture="assets/report/fig-10.png" type="button">基因目录统计表</button><button data-jump="s13a-gene-catalog-example" type="button">看具体例子</button></footer>
+</section><section aria-label="非冗余基因目录的例子" class="lesson-slide theme-gene" data-nav="非冗余基因目录的例子" data-part="03 · 基因与丰度" id="s13a-gene-catalog-example">
+<header class="slide-head"><div class="kicker">03 · 基因与丰度</div><h2>非冗余基因目录的例子</h2></header>
+<p class="intro">目录收集的是预测出的基因序列。相似度足够高的重复或近似序列归成一簇，每簇选一条代表序列。</p><div class="lesson-grid"><article class="lesson-card"><h3>两个样本里的近似基因</h3><p>样本 A 预测到基因序列 gA，样本 B 预测到 gB。若两条序列达到设定的相似度和覆盖度阈值，它们就归入同一簇。</p></article><article class="lesson-card"><h3>目录保留什么？</h3><p>这簇在目录中用一条代表序列 U001 表示。目录列的是基因序列，不是“只保留了基因组”。组装 contig 和基因组草图是另一类对象。</p></article><article class="lesson-card"><h3>相似序列示例</h3><table class="lesson-table"><thead><tr><th>来源</th><th>序列长度</th><th>与代表序列 U001 一致度</th></tr></thead><tbody><tr><td>样本 A：gA</td><td>500 bp</td><td>97%</td></tr><tr><td>样本 B：gB</td><td>505 bp</td><td>96%</td></tr><tr><td>目录代表序列 U001</td><td>500 bp</td><td>100%</td></tr></tbody></table></article><article class="lesson-card"><h3>为什么要去冗余？</h3><p>先给所有样本建立相同的基因编号，才能逐样本统计 U001 的读段数并比较丰度。阈值会影响哪些序列合并，结果应随报告一并说明。</p></article></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">教学示例 · 97% 为演示数值</span></footer>
+</section>
+<section aria-label="读段数与基因相对丰度" class="theme-gene" data-nav="读段数与基因相对丰度" data-part="03 · 基因与丰度" id="s14-abundance">
+<header class="slide-head"><div class="kicker">03 · 基因与丰度</div>
+<h2>读段数与<em>基因相对丰度</em></h2>
+</header>
+<p class="intro">用读段数估计基因丰度时，需要考虑基因长度和样本测序总量。</p>
+<div class="paired"><div><h3>同一样本，基因长度不同</h3>
+<table class="numbers">
+<thead>
+<tr><th>基因</th><th>长度</th><th>读段数</th><th>每 kb 读段数</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>1 kb</td><td>100</td><td>100</td></tr>
+<tr><td>B</td><td>2 kb</td><td>200</td><td>100</td></tr></tbody></table><p>B 的读段数是 A 的两倍。除以各自长度后，每千碱基的读段数相同。</p></div><div><h3>同一基因，测序深度不同</h3>
+<table class="numbers">
+<thead>
+<tr><th>样本</th><th>总读段数</th><th>基因 A</th><th>读段占比</th></tr></thead>
+<tbody>
+<tr><td>S1</td><td>1,000 万</td><td>100</td><td>0.001%</td></tr>
+<tr><td>S2</td><td>2,000 万</td><td>200</td><td>0.001%</td></tr></tbody></table><p>S2 的总读段数和基因 A 的读段数都翻倍，A 的占比保持不变。</p></div></div><p class="insight">TPM 先按基因长度校正读段数，再把样本内各基因的校正值按比例换算，使总和为 100 万。</p>
+<footer class="folio"><span class="folio-num"></span><span class="ref">计算示例</span><button data-reading="tpm" type="button">TPM 计算</button><button data-reading="rgene" type="button">R 示例</button><button data-jump="s14a-gene-abundance-formula" type="button">TPM 公式示例</button></footer>
+</section><section aria-label="基因相对丰度怎样计算？" class="lesson-slide theme-gene" data-nav="基因相对丰度怎样计算？" data-part="03 · 基因与丰度" id="s14a-gene-abundance-formula">
+<header class="slide-head"><div class="kicker">03 · 基因与丰度</div><h2>基因相对丰度怎样计算？</h2></header>
+<p class="intro">先按基因长度校正读段数，再按样本总量缩放。下面用 TPM 展示一种常见表示方式。</p><div class="lesson-grid"><article class="lesson-card"><h3>第一步：按长度校正</h3><div class="lesson-formula">RPK<sub>g</sub> = C<sub>g</sub> ÷ L<sub>g</sub>(kb)</div><p>C<sub>g</sub> 是比对到基因 g 的读段数，L<sub>g</sub> 是基因长度，单位为 kb。</p></article><article class="lesson-card"><h3>第二步：换成样本内比例</h3><div class="lesson-formula">TPM<sub>g</sub> = RPK<sub>g</sub> ÷ ΣRPK × 1,000,000</div><p>同一样本所有基因 TPM 相加为 1,000,000，因此 TPM 表示长度和测序深度校正后的样本内相对量。</p></article><article class="lesson-card"><h3>算一个小例子</h3><table class="lesson-table"><thead><tr><th>基因</th><th>读段数</th><th>长度</th><th>RPK</th><th>TPM</th></tr></thead><tbody><tr><td>A</td><td>100</td><td>1 kb</td><td>100</td><td>约 666,667</td></tr><tr><td>B</td><td>100</td><td>2 kb</td><td>50</td><td>约 333,333</td></tr></tbody></table><p>两个基因读段数一样。A 较短，所以每 kb 的读段数更高。</p></article><article class="lesson-card"><h3>这样表示的好处与边界</h3><p>校正长度和测序量后，适合描述一个样本里哪些基因相对更常见，也便于按样本比较模式。TPM 不是细胞数或绝对基因拷贝数，且不同流程可能使用不同归一化方法。</p></article></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">TPM 为教学示例，原报告的归一化方法以其说明为准</span><button data-jump="s04-data" type="button">看六份样本的读段表</button></footer>
+</section>
+<section aria-label="六份样本的基因读段表" class="theme-gene lesson-slide" data-nav="六份样本的基因读段表与处理分组" data-part="03 · 基因与丰度" id="s04-data">
+<header class="slide-head"><div class="kicker">03 · 基因与丰度</div><h2>怎样读懂<em>六份样本的基因读段表</em>？</h2></header>
+<p class="intro">六份样本共用一份基因目录，分别计算 TPM。A、B 是两个处理组，各有 3 份独立样本。</p>
+<div class="spread wide">
+<div class="visual">
+<table class="numbers gene-counts" aria-label="模拟读段数，按处理分组，突出显示样本 A1 的基因 g2">
+<thead><tr><th rowspan="2" scope="col">基因</th><th rowspan="2" scope="col">长度<br>（bp）</th><th colspan="3" scope="colgroup">处理 A</th><th colspan="3" scope="colgroup">处理 B</th></tr>
+<tr><th scope="col">A1</th><th scope="col">A2</th><th scope="col">A3</th><th scope="col">B1</th><th scope="col">B2</th><th scope="col">B3</th></tr></thead>
+<tbody>
+<tr><th scope="row">g1</th><td>1,000</td><td>60</td><td>50</td><td>56</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">g2</th><td>2,000</td><td>20</td><td>30</td><td>24</td><td>50</td><td>54</td><td>42</td></tr>
+<tr><th scope="row">g3</th><td>1,000</td><td>20</td><td>25</td><td>22</td><td>28</td><td>26</td><td>31</td></tr>
+<tr><th scope="row">g4</th><td>1,000</td><td>0</td><td>0</td><td>0</td><td>47</td><td>47</td><td>30</td></tr>
+<tr><th scope="row">g5</th><td>500</td><td>5</td><td>5</td><td>5</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">g6</th><td>500</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>9</td></tr>
+</tbody></table>
+</div>
+<div class="explain">
+<div><h3>一个格子代表什么？</h3><p>g2 行与 A1 列交叉处的 <strong>20</strong>，表示样本 A1 中有 20 条读段比对到基因 g2。</p></div>
+<div><h3>沿列看一份样本</h3><p>A1 的六个基因合计 105 条读段。算 TPM 时，要先把每个计数除以对应的基因长度，再在这一列求和。</p></div>
+<div><h3>沿行看一个基因</h3><p>g2 在六份样本中都有读段。要比较它的相对丰度，就从每列分别算出一个 g2 的 TPM。</p></div>
+</div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">模拟读段数 · 演算表初始值</span><button data-jump="s14a-gene-abundance-formula" type="button">回看 TPM 公式</button><button data-jump="calc-tpm" type="button">计算 A1 中 g2 的 TPM</button></footer>
+</section>
+<section aria-label="基因的共有与特有" class="theme-gene" data-nav="基因的共有与特有" data-part="03 · 基因与丰度" id="s16-venn-group">
+<header class="slide-head"><div class="kicker">03 · 基因与丰度</div>
+<h2>基因的<em>共有与特有</em></h2>
+</header>
+<div class="spread diagram">
+<div class="visual"><svg aria-label="A 组与 B 组各有 4 个基因，共享 2 个，各特有 2 个，并集 6 个" role="img" viewbox="0 0 650 360">
+<g font-family="Noto Sans SC Deck, sans-serif">
+<circle cx="257" cy="172" fill="#0b7772" fill-opacity=".14" r="119" stroke="#0b7772" stroke-width="3"></circle>
+<circle cx="393" cy="172" fill="#d95e46" fill-opacity=".15" r="119" stroke="#d95e46" stroke-width="3"></circle>
+<text fill="#075b57" font-size="24" font-weight="700" text-anchor="middle" x="205" y="44">A 组 · 共 4 个</text>
+<text fill="#a63e2d" font-size="24" font-weight="700" text-anchor="middle" x="447" y="44">B 组 · 共 4 个</text>
+<text fill="#075b57" font-size="22" font-weight="700" text-anchor="middle" x="207" y="145">仅 A 组</text>
+<text fill="#17383c" font-family="monospace" font-size="25" font-weight="600" text-anchor="middle" x="207" y="181">g1, g5</text>
+<text fill="#554633" font-size="22" font-weight="700" text-anchor="middle" x="325" y="145">共有</text>
+<text fill="#17383c" font-family="monospace" font-size="25" font-weight="600" text-anchor="middle" x="325" y="182">g2, g3</text>
+<text fill="#a63e2d" font-size="22" font-weight="700" text-anchor="middle" x="443" y="145">仅 B 组</text>
+<text fill="#17383c" font-family="monospace" font-size="25" font-weight="600" text-anchor="middle" x="443" y="181">g4, g6</text>
+<rect fill="#f7ecd6" height="39" rx="12" width="444" x="103" y="310"></rect>
+<text fill="#5f4b2c" font-size="22" font-weight="580" text-anchor="middle" x="325" y="337">并集 A ∪ B = 6 个基因　·　交集 A ∩ B = 2 个</text>
+</g>
+</svg></div>
+<div class="explain"><div><h3>A、B 代表两个处理组</h3><p>每组 3 份独立样本。组内至少 1 份样本读段数大于 0，就算检出。圆上的 4 指检出的基因数。</p></div><div><h3>交集和并集</h3><p>两组都检出 g2 和 g3。两组的基因合并去重后，得到 6 个不同基因。</p></div><div><h3>特有基因取决于检出规则</h3><p>g6 仅在 B3 检出，算作 B 组特有。若要求至少 2 份样本检出，B 组就只剩 3 个基因。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">Venn 图 · 模拟读段表初始值</span><button data-jump="s04-data" type="button">核对读段数</button><button data-picture="assets/report/fig-11.png" type="button">花瓣图</button></footer>
+</section><section aria-label="核心基因与泛基因随样本数的变化" class="theme-gene twoplots" data-nav="核心基因与泛基因随样本数的变化" data-part="03 · 基因与丰度" id="s15-core-pan">
+<header class="slide-head"><div class="kicker">03 · 基因与丰度</div>
+<h2><em>核心基因与泛基因</em>随样本数的变化</h2>
+</header>
+<div class="paired"><div><h3>核心基因（Core）</h3><button aria-label="放大核心基因数与样本数" class="plate" type="button"><img alt="核心基因数与样本数" src="assets/report/fig-12.png"/></button><p>所有样本都检出的基因。样本增加时，交集可能缩小。</p></div><div><h3>泛基因（Pan）</h3><button aria-label="放大泛基因数与样本数" class="plate" type="button"><img alt="泛基因数与样本数" src="assets/report/fig-13.png"/></button><p>至少一个样本检出的基因。样本增加时，并集可能扩大。</p></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 7 页</span></footer>
+</section>
+<section aria-label="样本间的基因丰度相关性" class="theme-gene" data-nav="样本间的基因丰度相关性" data-part="03 · 基因与丰度" id="s17-sample-clustering">
+<header class="slide-head"><div class="kicker">03 · 基因与丰度</div>
+<h2>样本间的<em>基因丰度相关性</em></h2>
+</header>
+<div class="spread">
+<div class="visual"><button aria-label="放大样本间相关系数矩阵" class="plate" type="button"><img alt="样本间相关系数矩阵" src="assets/report/fig-14.png"/></button></div>
+<div class="explain"><div><h3>行和列</h3><p>每行、每列各代表一个样本。交叉位置的数值是两个样本基因丰度谱的相关系数。</p></div><div><h3>两对样本</h3><p>A1 与 A4 的相关系数为 <strong>0.9381</strong>，A1 与 B2 为 <strong>0.4298</strong>。图中圆越大、蓝色越深，正相关越强。</p></div><div><h3>比较对象</h3><p>这里比较的是整套基因的丰度模式。把基因按分类标签汇总后，还可以比较群落组成。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 7 页</span><button data-jump="s17a-correlation-formula" type="button">计算公式</button></footer>
+</section><section aria-label="样本间基因丰度相关性怎么算？" class="lesson-slide theme-gene" data-nav="样本间基因丰度相关性怎么算？" data-part="03 · 基因与丰度" id="s17a-correlation-formula">
+<header class="slide-head"><div class="kicker">03 · 基因与丰度</div><h2>样本间基因丰度相关性怎么算？</h2></header>
+<p class="intro">取两个样本在同一组基因上的丰度向量，计算它们一起升降的程度。这里的每个基因是一对数值。</p><div class="lesson-grid"><article class="lesson-card"><h3>Pearson 相关系数</h3><div class="lesson-formula">r<sub>AB</sub> = Σ<sub>g</sub>(a<sub>g</sub>−ā)(b<sub>g</sub>−b̄) ÷ √[Σ(a<sub>g</sub>−ā)² Σ(b<sub>g</sub>−b̄)²]</div><p>a<sub>g</sub> 和 b<sub>g</sub> 是样本 A、B 中基因 g 的丰度。先减去各自平均值，再比较偏离方向是否一致。</p></article><article class="lesson-card"><h3>Pearson 手算一步</h3><p>A=[1,2,3,4]，B=[2,3,4,5]。平均值分别为 2.5 和 3.5。两列偏差乘积之和是 5，两列偏差平方和都为 5。</p><div class="lesson-formula">r<sub>AB</sub>=5÷√(5×5)=1</div><p>四个基因上的模式完全同向。若 C=[4,3,2,1]，则 r<sub>AC</sub>=−1。</p></article><article class="lesson-card"><h3>数值怎么读？</h3><p>r 接近 +1 表示丰度高低模式相似；接近 0 表示线性同向关系弱；接近 −1 表示一边高时另一边往往低。真实数据通常不会恰好等于 −1、0 或 +1。</p></article><article class="lesson-card"><h3>它比较的是什么？</h3><p>比较的是同一批基因跨样本的丰度模式，不是每个样本的总读段数。分布偏斜或异常值较多时可考虑 Spearman 秩相关。相关不说明因果。</p></article></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">公式与数值为教学示例</span></footer>
+</section>
+<section aria-label="分类注释与相对丰度" class="theme-tax taxonomy" data-nav="分类注释与相对丰度" data-part="04 · 群落组成与差异" id="s03-taxonomy">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div>
+<h2>分类注释与<em>相对丰度</em></h2>
+</header>
+<p class="intro">将序列与参考库比较，可以推断它来自哪一类微生物。</p><div aria-label="常用分类阶元：域、界、门、纲、目、科、属、种" class="rank-line">
+<div class="rank-step"><b>域</b><small>Domain</small></div><span aria-hidden="true" class="rank-sep">›</span>
+<div class="rank-step"><b>界</b><small>Kingdom</small></div><span aria-hidden="true" class="rank-sep">›</span>
+<div class="rank-step"><b>门</b><small>Phylum</small></div><span aria-hidden="true" class="rank-sep">›</span>
+<div class="rank-step"><b>纲</b><small>Class</small></div><span aria-hidden="true" class="rank-sep">›</span>
+<div class="rank-step"><b>目</b><small>Order</small></div><span aria-hidden="true" class="rank-sep">›</span>
+<div class="rank-step"><b>科</b><small>Family</small></div><span aria-hidden="true" class="rank-sep">›</span>
+<div class="rank-step"><b>属</b><small>Genus</small></div><span aria-hidden="true" class="rank-sep">›</span>
+<div class="rank-step"><b>种</b><small>Species</small></div>
+</div>
+<dl class="facts"><div><dt>分类层级</dt><dd>一个门可包含多个属，一个属可包含多个种。比较不同样本时应使用同一层级。</dd></div><div><dt>相对丰度</dt><dd>同一样本中，某类群丰度占所有纳入统计的类群总丰度的百分比。</dd></div><div><dt>未分类序列</dt><dd>部分序列只能确定到门或科。统计属水平比例时，是否计入未分类序列会改变分母。</dd></div></dl>
+<footer class="folio"><span class="folio-num"></span><button data-reading="taxonomy" type="button">分类数据库与 Krona 图</button></footer>
+</section>
+<section aria-label="堆叠柱状图中的群落组成" class="theme-tax" data-nav="堆叠柱状图中的群落组成" data-part="04 · 群落组成与差异" id="s19-krona-bars">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div>
+<h2>堆叠柱状图中的<em>群落组成</em></h2>
+</header>
+<div class="spread wide">
+<div class="visual"><button aria-label="放大门水平相对丰度堆叠柱状图" class="plate" type="button"><img alt="门水平相对丰度堆叠柱状图" src="assets/report/fig-15.png"/></button></div>
+<div class="explain"><div><h3>每根柱代表一个样本</h3><p>整根柱高为 100%。同一颜色对应同一类群，色块高度表示它在样本中的相对丰度。</p></div><div><h3>同一类群的样本间比较</h3><p>浅紫色代表变形菌门（Proteobacteria）。它在 T2R2 中约占八成，在 T1R1 中约占一半。</p></div><div><h3>比例与数量</h3><p>某类群的占比升高，也可能是因为其他类群减少。仅凭占比无法判断该类群的细胞数量是否增加。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 8 页</span><button data-jump="s19-classification" type="button">分类名称从哪里来</button></footer>
+</section>
+<section aria-label="堆叠柱中的分类名称从哪里来" class="lesson-slide theme-tax" data-nav="堆叠柱的分类依据与序列比对" data-part="04 · 群落组成与差异" id="s19-classification">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>堆叠柱里的<em>分类名称</em>从哪里来？</h2></header>
+<p class="intro">原报告提到用非冗余基因与 NR 等数据库比对，但未写明堆叠图的具体分类方法。下面以基因目录为例。</p>
+<div class="tax-origin">
+<div class="explain">
+<div><h3>比对参考蛋白，判断属于哪个门</h3>
+<p>把非冗余基因翻译成蛋白质序列，与 NCBI 的 NR 蛋白库比对。根据相似参考蛋白的来源生物，查询它们的分类信息。</p>
+<p>若多个可靠匹配来自不同属，但都属于变形菌门，就可以在门水平汇总，具体属仍可能无法确定。</p></div>
+<div><h3>比对基因目录，估计各基因丰度</h3>
+<p>把每份样本的质控读段比对回基因目录。按基因长度和测序量校正读段数，再按基因编号把丰度与分类结果对应起来。</p></div>
+</div>
+<div class="tax-sum">
+<h3>模拟样本中有 3 个基因</h3>
+<table class="numbers" aria-label="三个基因的分类与校正后丰度">
+<thead><tr><th>基因</th><th>所属的门</th><th>校正后丰度</th></tr></thead>
+<tbody><tr><td>U1</td><td>变形菌门</td><td>20</td></tr>
+<tr><td>U2</td><td>变形菌门</td><td>10</td></tr>
+<tr><td>U3</td><td>厚壁菌门</td><td>70</td></tr></tbody></table>
+<p>变形菌门占 (20 + 10) ÷ (20 + 10 + 70) = <strong>30%</strong>。</p>
+<div class="tax-strip" role="img" aria-label="按原图配色，变形菌门占百分之三十，厚壁菌门占百分之七十"><span>30%</span><span>70%</span></div>
+<p>按基因条数算，变形菌门占 2/3。按基因丰度算，它占 30%，这就是示例中浅紫色色块的长度。</p>
+</div></div>
+<footer class="folio"><span class="folio-num"></span><button data-jump="s19-krona-bars" type="button">回看原图</button><button data-picture="assets/report/fig-05.png" type="button">查看项目摘要</button><button data-reading="classification" type="button">分类依据</button></footer>
+</section>
+<section aria-label="Alpha 和 Beta 多样性" class="theme-tax lesson-slide" data-nav="Alpha 和 Beta 多样性从哪里读" data-part="04 · 群落组成与差异" id="s19b-diversity">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>群落多样性有<em>两个观察角度</em></h2></header>
+<p class="intro">先看两个属。两份样本的优势属都占八成，但一个以甲属为主，另一个以乙属为主。</p>
+<table class="numbers"><thead><tr><th>模拟样本</th><th>甲属</th><th>乙属</th><th>检出属数</th><th>Shannon H′</th></tr></thead><tbody><tr><td>A1</td><td>80%</td><td>20%</td><td>2</td><td>0.5004</td></tr><tr><td>B1</td><td>20%</td><td>80%</td><td>2</td><td>0.5004</td></tr></tbody></table>
+<dl class="facts"><div><dt>α 多样性（Alpha）</dt><dd>逐样本看内部的丰富度和均匀度。两份样本的比例只是交换了位置，所以 Shannon 指数相同。</dd></div>
+<div><dt>β 多样性（Beta）</dt><dd>对齐类群名称再比较样本。甲、乙两属各相差 60 个百分点，两份样本的 Bray–Curtis 距离为 0.60。</dd></div></dl>
+<footer class="folio"><span class="folio-num"></span><button data-jump="calc-shannon">α 多样性指数</button><button data-jump="s20b-beta">β 多样性简介</button><button data-jump="s22-anova">三种检验怎么选</button></footer>
+</section>
+<section aria-label="三个常用的 α 多样性指数" class="theme-tax lesson-slide" data-nav="α 多样性 · Shannon、Simpson 和 Chao1" data-part="04 · 群落组成与差异" id="calc-shannon">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>三个 <em>α 多样性指数</em>分别反映什么？</h2></header>
+<p class="intro">每个指数都描述一份样本。以下以物种为例，pᵢ 表示第 i 个物种在这份样本中的相对丰度。</p>
+<table class="alpha-overview" aria-label="三个指数的公式和生态含义">
+<thead><tr><th>指数</th><th>核心公式</th><th>主要反映的群落特征</th></tr></thead>
+<tbody>
+<tr><th scope="row">Shannon</th><td>H′ = −Σᵢ pᵢ ln pᵢ</td><td><strong>物种丰富度与均匀度</strong><p>物种数相同时，占比越均匀，H′ 越高。与 Simpson 相比，Shannon 对低丰度物种更敏感。</p></td></tr>
+<tr><th scope="row">Simpson<small>集中度</small></th><td>D = Σᵢ pᵢ²</td><td><strong>优势物种的集中程度</strong><p>占比越大的物种对 D 的影响越大。D 越高，优势越集中。若报告用 1 − D，则数值越高表示越多样。</p></td></tr>
+<tr><th scope="row">Chao1<small>偏差校正型</small></th><td><span class="chao-equation">Ŝ = S + <span class="chao-fraction"><span>F₁(F₁ − 1)</span><span>2(F₂ + 1)</span></span></span></td><td><strong>从稀有物种估计总物种数</strong><p>利用只观察到一次或两次的物种，估计还可能漏掉多少种。Chao1 越高，估计的物种总数越多。</p></td></tr>
+</tbody></table>
+<div class="fig-take"><b>读懂 Chao1</b><span>S 是已检出的物种数。F₁、F₂ 分别是只观察到一次、两次的物种数。需要原始计数，不能从丰度百分比直接推算。</span></div>
+<footer class="folio"><span class="folio-num"></span><button data-reading="methods">方法参考</button><button data-jump="s20b-beta">什么是 β 多样性？</button></footer>
+</section>
+<section aria-label="什么是 β 多样性？" class="theme-tax lesson-slide" data-nav="什么是 β 多样性？常见距离与 BC 距离" data-part="04 · 群落组成与差异" id="s20b-beta">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>什么是 <em>β 多样性</em>？</h2></header>
+<p class="intro">β 多样性描述不同样本之间的群落组成差异。样本中有哪些微生物、各占多少，都可能不同。</p>
+<div class="beta-composition" role="img" aria-label="模拟样本 A1 和 B1 都有甲属和乙属，A1 以甲属为主，B1 以乙属为主。">
+<div><b>样本 A1</b><span style="flex:4">甲属 80%</span><span style="flex:1">乙属 20%</span></div>
+<div><b>样本 B1</b><span style="flex:1">甲属 20%</span><span style="flex:4">乙属 80%</span></div>
+</div>
+<p class="beta-example">两份模拟样本都检出了甲属和乙属，但 A1 以甲属为主，B1 以乙属为主。</p>
+<div class="beta-names"><h3>常用距离指标</h3><p><strong>Bray–Curtis 距离（BC 距离）</strong><span>Jaccard 距离</span><span>非加权 UniFrac 距离</span><span>加权 UniFrac 距离</span></p></div>
+<footer class="folio"><span class="folio-num"></span><button data-jump="s21a-bray-curtis">BC 距离</button></footer>
+</section>
+<section aria-label="Bray–Curtis 距离怎么算？" class="lesson-slide theme-tax" data-nav="Bray–Curtis 距离怎么算？" data-part="04 · 群落组成与差异" id="s21a-bray-curtis">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>Bray–Curtis 距离怎么算？</h2></header>
+<p class="intro">它用两个样本中每个类群丰度的差异，概括两份群落组成有多不同。</p><div class="lesson-grid"><article class="lesson-card"><h3>公式</h3><div class="lesson-formula">BC<sub>ij</sub> = Σ<sub>k</sub>|x<sub>ik</sub>−x<sub>jk</sub>| ÷ Σ<sub>k</sub>(x<sub>ik</sub>+x<sub>jk</sub>)</div><p>i、j 是样本，k 是类群。x 是非负丰度，可以是计数或比例，但整套分析须使用一致的输入和预处理。</p></article><article class="lesson-card"><h3>手算两个样本</h3><table class="lesson-table"><thead><tr><th>类群</th><th>A</th><th>B</th><th>|A−B|</th></tr></thead><tbody><tr><td>甲</td><td>8</td><td>4</td><td>4</td></tr><tr><td>乙</td><td>2</td><td>6</td><td>4</td></tr><tr><td>丙</td><td>0</td><td>0</td><td>0</td></tr><tr><td>合计</td><td>10</td><td>10</td><td>8</td></tr></tbody></table><p>分母 = 10 + 10 = 20，所以 BC(A,B) = 8 ÷ 20 = 0.40。</p></article><article class="lesson-card"><h3>会形成距离矩阵</h3><table class="lesson-table"><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody><tr><th>A</th><td>0</td><td>0.40</td></tr><tr><th>B</th><td>0.40</td><td>0</td></tr></tbody></table><p>样本两两计算后得到对称矩阵，对角线为 0。距离越小，组成越相近；越大，越不同。</p></article><article class="lesson-card"><h3>直观边界</h3><p>完全相同的组成距离为 0；没有重叠的非零组成距离为 1。它看的是相对组成差异，不直接回答差异是否显著。</p></article></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">公式与数据为教学示例</span><button data-jump="s21a-phylogeny">系统发育树</button></footer>
+</section>
+<section aria-label="系统发育树怎么看亲缘远近？" class="lesson-slide theme-tax phylo-lesson" data-nav="系统发育树与 UniFrac · 亲缘远近" data-part="04 · 群落组成与差异" id="s21a-phylogeny">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>从<em>系统发育树</em>看亲缘远近</h2></header>
+<p class="intro">甲、乙、丙代表三个微生物类群。沿橙线从树梢往根看，两条路径第一次汇合的地方代表它们最近的共同祖先。</p>
+<div class="kin-comparison">
+<figure>
+<h3>甲与乙 · 亲缘较近</h3>
+<svg viewBox="0 0 620 318" role="img" aria-label="甲与乙有更近的共同祖先">
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#a5b4b5" stroke-width="6" d="M37 177H93V99H294V42H521 M294 99V156H521 M93 177V270H521"/>
+  <path class="kin-trace" stroke="#b44b24" stroke-width="8" pathLength="1" d="M521 42H294V99 M521 156H294V99"/>
+ </g>
+ <g fill="#516869"><circle cx="93" cy="177" r="6"/><circle cx="294" cy="99" r="6"/></g>
+ <g fill="#b44b24"><circle cx="294" cy="99" r="11"/><text font-size="24" x="321" y="108">最近共同祖先</text></g>
+ <g fill="#b44b24"><circle cx="521" cy="42" r="8"/><text x="543" y="52">甲</text></g>
+ <g fill="#b44b24"><circle cx="521" cy="156" r="8"/><text x="543" y="166">乙</text></g>
+ <g fill="#637477"><circle cx="521" cy="270" r="8"/><text x="543" y="280">丙</text></g>
+ <text fill="#526568" x="12" y="164" font-size="22">根</text>
+</svg>
+<figcaption>甲和乙往回走，在第一个分叉点就汇合。</figcaption>
+</figure>
+<figure>
+<h3>甲与丙 · 亲缘较远</h3>
+<svg viewBox="0 0 620 318" role="img" aria-label="甲与丙要追溯到更早的共同祖先">
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#a5b4b5" stroke-width="6" d="M37 177H93V99H294V42H521 M294 99V156H521 M93 177V270H521"/>
+  <path class="kin-trace" stroke="#b44b24" stroke-width="8" pathLength="1" d="M521 42H294V99H93V177 M521 270H93V177"/>
+ </g>
+ <g fill="#516869"><circle cx="93" cy="177" r="6"/><circle cx="294" cy="99" r="6"/></g>
+ <g fill="#b44b24"><circle cx="93" cy="177" r="11"/><text font-size="24" x="120" y="186">最近共同祖先</text></g>
+ <g fill="#b44b24"><circle cx="521" cy="42" r="8"/><text x="543" y="52">甲</text></g>
+ <g fill="#637477"><circle cx="521" cy="156" r="8"/><text x="543" y="166">乙</text></g>
+ <g fill="#b44b24"><circle cx="521" cy="270" r="8"/><text x="543" y="280">丙</text></g>
+ <text fill="#526568" x="12" y="164" font-size="22">根</text>
+</svg>
+<figcaption>甲和丙要回到更早的分叉点才汇合。</figcaption>
+</figure>
+</div>
+<div class="fig-take"><b>UniFrac 距离</b><span>比较两个样本的群落组成时，UniFrac 还考虑微生物之间的亲缘关系。</span></div>
+<footer class="folio"><span class="folio-num"></span><button data-jump="s21a-bray-curtis">回看 BC 距离</button><button data-jump="s21-ordination">样本间距离与排序图</button></footer>
+</section>
+<section aria-label="样本间距离与排序图" class="theme-tax" data-nav="样本间距离与排序图" data-part="04 · 群落组成与差异" id="s21-ordination">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div>
+<h2>样本间距离与<em>排序图</em></h2>
+</header>
+<div class="spread">
+<div class="visual"><button aria-label="放大主坐标分析图" class="plate" type="button"><img alt="主坐标分析图" src="assets/report/fig-17.png"/></button></div>
+<div class="explain"><div><h3>样本间的距离</h3><p>根据各类群的丰度计算样本间的差异。例如，Bray–Curtis 距离越小，两份样本的丰度组成越相似。</p></div><div><h3>主坐标分析（PCoA）</h3><p>每个点代表一个样本。两点越近，通常表示样本组成越相似。横轴解释了图中样本差异的 90.4%。</p></div><div><h3>图中的分组</h3><p>绿方块集中在右侧，蓝圆点和红三角位于左侧。分组与群落组成是否有关，还需统计检验。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 9 页</span><button data-reading="distance" type="button">PCA、PCoA 与 NMDS</button><button data-picture="assets/report/fig-18.png" type="button">NMDS 图</button><button data-jump="s21b-nmds-principle" type="button">NMDS 原理</button></footer>
+</section><section aria-label="NMDS 怎样把样本画到图上？" class="lesson-slide theme-tax" data-nav="NMDS 怎样把样本画到图上？" data-part="04 · 群落组成与差异" id="s21b-nmds-principle">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>NMDS 怎样把样本画到图上？</h2></header>
+<p class="intro">NMDS 从样本间距离出发，把许多维度的关系压到二维或三维，尽量保留“谁更像谁”的排序。</p><div class="lesson-grid"><article class="lesson-card"><h3>先有距离，再摆点</h3><p>先按各样本的类群丰度计算 Bray–Curtis 等距离。NMDS 反复调整点的位置，让原来较近的样本在图上也倾向较近，原来较远的样本倾向较远。</p></article><article class="lesson-card"><h3>保留的是顺序</h3><p>NMDS 主要保留距离的大小次序，不要求图上距离与原始 Bray–Curtis 数值成固定比例。横轴、纵轴本身通常没有“某种菌增加”的直接单位。</p></article><article class="lesson-card"><h3>Stress 衡量图上的失真</h3><div class="lesson-formula">Stress-1 ≈ √[Σ(d<sub>ij</sub>−δ<sub>ij</sub>)² ÷ Σd<sub>ij</sub>²]</div><p>d 是图上的点间距离，δ 是与原始不相似度次序相匹配的拟合值。Stress 越低，二维图对这些次序的失真通常越小。</p></article><article class="lesson-card"><h3>Stress 数值小例子</h3><p>按原始距离从小到大排列，图上距离为 1、3、2。后两项次序颠倒，取平均得到拟合值 1、2.5、2.5。</p><div class="lesson-formula">Stress = √[(0²+0.5²+0.5²) ÷ (1²+3²+2²)] ≈ 0.189</div><p>这只是代入公式的教学数值，不是原图 stress。数值越低表示图上距离次序与原始不相似度次序更吻合；没有一条脱离数据和维数的硬性分界线。</p></article></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">NMDS 与 stress 定义参考 vegan metaMDS 文档</span></footer>
+</section>
+<section aria-label="NMDS 和 PCoA 图该配哪种检验？" class="theme-tax lesson-slide" data-nav="NMDS 和 PCoA 的组间检验 · ANOVA、ANOSIM 与 PERMANOVA" data-part="04 · 群落组成与差异" id="s22-anova">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>NMDS 和 PCoA 图该配<em>哪种检验？</em></h2></header>
+<p class="intro">两种图都可配合 <strong>ANOSIM 或 PERMANOVA</strong>。检验群落整体差异时，用作图前的完整距离矩阵和样本分组，不能只用图上的二维坐标。</p>
+<table class="test-guide" aria-label="按研究问题和数据选择统计方法">
+<thead><tr><th>研究问题</th><th>输入数据</th><th>适用方法</th><th>主要结果</th></tr></thead>
+<tbody>
+<tr><td>各组的平均 Shannon 指数有差异吗？</td><td>每个样本的 Shannon 指数和组别</td><td><button data-jump="calc-anova">ANOVA</button></td><td>组均值、F、p 值</td></tr>
+<tr><td>组间距离通常比组内距离大吗？</td><td>距离矩阵和组别<br>按距离大小排秩</td><td><button data-jump="calc-anosim">ANOSIM</button></td><td>分离程度 R<br>置换 p 值</td></tr>
+<tr><td>处理分组能解释多少群落组成变异？</td><td>距离矩阵和组别<br>可加入地点等因素</td><td><button data-jump="calc-permanova">PERMANOVA</button></td><td>解释比例 R²、伪 F<br>置换 p 值</td></tr>
+</tbody></table>
+<div class="test-warning">
+<div><h3>图上分开，差异就显著吗？</h3><p>NMDS 的 stress 衡量图形失真，PCoA 的轴解释率表示该轴展示了多少变异。两者都不能代替检验的 p 值。</p></div>
+<div><h3>检验前先核对独立重复</h3><p>6 份独立样本可算出 15 个距离。多个距离共用同一样本，不能当成 15 个独立重复做 ANOVA。配对或区组设计要限制置换范围。</p></div>
+</div>
+<footer class="folio"><span class="folio-num"></span><button data-jump="s21a-bray-curtis">回看 BC 距离</button><button data-reading="tests">检验条件与示例</button><button data-jump="calc-anova">先看单个指标</button></footer>
+</section>
+<section aria-label="聚类热图中的丰度模式" class="theme-tax" data-nav="聚类热图中的丰度模式" data-part="04 · 群落组成与差异" id="s20-tax-heatmap">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div>
+<h2>聚类热图中的<em>丰度模式</em></h2>
+</header>
+<div class="spread tall">
+<div class="visual"><button aria-label="放大微生物类群的聚类热图" class="plate" type="button"><img alt="微生物类群的聚类热图" src="assets/report/fig-16.png"/></button></div>
+<div class="explain"><div><h3>行、列与分组</h3><p>每行代表一个微生物类群，每列代表一个样本。上方色条区分 A、B 两组。</p></div><div><h3>颜色</h3><p>右侧色标从蓝到红，表示图中数值从低到高。例如第一行中，B3 的颜色比 B1 更暖。</p></div><div><h3>聚类树</h3><p>上方的树把类群组成相似的样本连在一起。左侧的树把在各样本中丰度变化相似的类群连在一起。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 8 页</span><button data-reading="cluster" type="button">行标准化与聚类</button><button data-jump="s24-metastats-boxplot">单个类群的箱线图</button></footer>
+</section>
+<section aria-label="单个类群的组间丰度差异" class="theme-tax" data-nav="单个类群的组间丰度差异" data-part="04 · 群落组成与差异" id="s24-metastats-boxplot">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div>
+<h2>单个类群的<em>组间丰度差异</em></h2>
+</header>
+<div class="spread landscape">
+<div class="visual"><button aria-label="放大不同属在 A、B 两组中的丰度箱线图" class="plate" type="button"><img alt="不同属在 A、B 两组中的丰度箱线图" src="assets/report/fig-19.png"/></button></div>
+<div class="explain"><div><h3>箱线图</h3><p>每幅小图比较一个属。箱内横线表示中位数，箱体覆盖中间 50% 的观测值。</p></div><div><h3>丰度方向</h3><p>第二行第三幅图中，Geobacter 在 B 组的丰度中位数高于 A 组。</p></div><div><h3>多重比较</h3><p>多个属分别检验时，还需要结合校正后的 p 值和差异大小。图中只标出了 P 值。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 11 页</span><button data-reading="metastats" type="button">单特征检验</button><button data-jump="s25a-lefse-purpose">LEfSe</button></footer>
+</section>
+<section aria-label="LEfSe 用来回答什么？" class="lesson-slide theme-tax" data-nav="LEfSe 用来回答什么？" data-part="04 · 群落组成与差异" id="s25a-lefse-purpose">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>LEfSe 用来回答什么？</h2></header>
+<p class="intro">LEfSe 是一种寻找“哪些特征与组别相关、差异有多突出”的方法，常用于微生物类群或功能特征。</p><div class="lesson-grid"><article class="lesson-card"><h3>输入和问题</h3><p>先准备每份样本的特征丰度表。例如每行是一个属或 KO 功能，每列是一个样本。再给样本标注对照组、处理组等类别。</p></article><article class="lesson-card"><h3>“生物标志物”在这里的意思</h3><p>一个类群若在 A 组相对更高、并且差异稳定且有较大的判别效应，LEfSe 会把它列为 A 组相关的候选特征。它可能帮助描述组间差异。</p></article><article class="lesson-card"><h3>它不直接证明什么？</h3><p>被筛出的特征不自动说明它导致了表型，也不等于可直接用于诊断。它表示在当前数据和设定下与组别关联的候选指标。</p></article><article class="lesson-card"><h3>可分析哪些特征？</h3><p>可以是属、种等分类单元，也可以是基因、KO 或功能通路。分析前要明确每个数值代表什么、如何归一化，以及特征层级是什么。</p></article></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">方法来源 · Segata et al., Genome Biology, 2011</span></footer>
+</section><section aria-label="线性判别分析效应量（LEfSe）的输入表" class="lesson-slide theme-tax" data-nav="线性判别分析效应量（LEfSe）· 输入表与分组" data-part="04 · 群落组成与差异" id="s25b-lefse-input">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>线性判别分析效应量（LEfSe）的<em>输入表</em></h2></header>
+<p class="intro">丰度表的每一列对应一份样本。样本信息表用相同的样本编号，标明各样本所属的组别。</p>
+<div class="lesson-grid">
+<article class="lesson-card"><h3>特征丰度（Feature abundance）</h3><table class="lesson-table"><thead><tr><th>特征</th><th>A1</th><th>A2</th><th>A3</th><th>B1</th><th>B2</th><th>B3</th></tr></thead><tbody><tr><td>属 X</td><td>12</td><td>10</td><td>14</td><td>3</td><td>4</td><td>2</td></tr><tr><td>属 Y</td><td>2</td><td>3</td><td>2</td><td>8</td><td>7</td><td>9</td></tr></tbody></table><p>每行代表一个属。数字是相对丰度（%），例如属 X 在样本 A1 中占 12%。</p></article>
+<article class="lesson-card"><h3>主分组（Class）</h3><p>A 代表对照组，B 代表处理组。A1、A2、A3 是对照组的 3 份独立样本，B1、B2、B3 是处理组的 3 份独立样本。</p></article>
+<article class="lesson-card"><h3>亚组（Subclass）</h3><p>如果两组都在多个地点采样，可以在各组内按地点划分亚组，查看不同地点的丰度差异方向是否一致。</p></article>
+<article class="lesson-card"><h3>研究对象编号（Subject）</h3><p>例如，同一头牛在两个时间点各采一份样本。两份样本的编号不同，牛的编号相同。分析时要考虑重复测量。</p></article>
+</div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">教学示例 · 仅列出两个属</span><a href="https://huttenhower.sph.harvard.edu/LEfSe/" target="_blank" rel="noopener">LEfSe 输入说明</a></footer>
+</section><section aria-label="LEfSe 分三步筛选" class="lesson-slide theme-tax" data-nav="LEfSe 分三步筛选" data-part="04 · 群落组成与差异" id="s25c-lefse-steps">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>LEfSe 分三步筛选</h2></header>
+<p class="intro">它先判断特征是否有统计差异，再检查差异方向是否一致，最后按判别效应排序。</p><div class="lesson-grid"><article class="lesson-card"><h3>第 1 步：Kruskal–Wallis 的秩例子</h3><p>沿用输入表的属 X，A=[12,10,14]，B=[3,4,2]。合并排序后 A 的秩是 4、5、6，秩和 R<sub>A</sub>=15；B 的秩是 1、2、3，秩和 R<sub>B</sub>=6。</p><div class="lesson-formula">H=12/[6×7]×(15²/3+6²/3)−3×7≈3.86</div><p>按 χ²(1) 近似，p≈0.0495。枚举 20 种分组时 p=0.10。它说明该特征的组间秩差异，不是 LDA 分数。</p></article><article class="lesson-card"><h3>第 2 步：Wilcoxon 一致性检验</h3><p>如果提供 subclass，进一步检查不同 subclass 间的两两比较是否支持同一个 class 差异方向。这样可减少只由一个子组驱动的候选特征。</p></article><article class="lesson-card"><h3>第 3 步：LDA 效应量</h3><p>对通过前面筛选的特征估计其区分组别的判别效应，并排序。LDA 得分用于表示效应大小，不是 p 值，也不是丰度百分比。</p></article><article class="lesson-card"><h3>三个量回答不同问题</h3><p>Kruskal–Wallis / Wilcoxon 看统计分布差异；LDA 看分类判别效应。显著性和效应大小应分别解读，阈值需在方法中报告。</p></article></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">方法来源 · LEfSe 原始论文及其统计步骤</span></footer>
+</section>
+<section aria-label="LEfSe 图中的富集类群" class="theme-tax" data-nav="LEfSe 图中的富集类群" data-part="04 · 群落组成与差异" id="s25-lefse">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div>
+<h2>LEfSe 图中的<em>富集类群</em></h2>
+</header>
+<div class="spread tall">
+<div class="visual"><button aria-label="放大LEfSe 的 LDA 条形图" class="plate" type="button"><img alt="LEfSe 的 LDA 条形图" src="assets/report/fig-21.png"/></button></div>
+<div class="explain"><div><h3>富集组别</h3><p>LEfSe 筛选能够区分不同组的特征。图中红色表示 Group_5 富集的类群，绿色表示 Group_6 富集的类群。</p></div><div><h3>条形长度</h3><p>LDA 得分反映特征区分组别的能力。条形越长，判别效应越大。横轴不表示丰度百分比。</p></div><div><h3>分类层级</h3><p>图中同时列出科、属等不同层级。上下级可能包含相同的序列，因此各条不能相加。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 12 页</span><button data-picture="assets/report/fig-22.png" type="button">差异类群热图</button><button data-jump="s25a-lefse-purpose" type="button">LEfSe 从头讲解</button></footer>
+</section>
+<section aria-label="基因功能注释与注释率" class="theme-function" data-nav="基因功能注释与注释率" data-part="05 · 功能注释" id="s26-annotation">
+<header class="slide-head"><div class="kicker">05 · 功能注释</div>
+<h2>基因功能注释与<em>注释率</em></h2>
+</header>
+<p class="intro">比对蛋白质序列，可推断基因的功能。注释率是获得注释的基因所占的比例。</p>
+<table class="numbers textcol">
+<thead>
+<tr><th>数据库</th><th>注释内容</th><th>命中基因数</th><th>注释率</th></tr></thead>
+<tbody>
+<tr><td>eggNOG</td><td>直系同源群与功能分类</td><td>190,305</td><td>80.85%</td></tr>
+<tr><td>GO</td><td>生物过程、分子功能和细胞组分</td><td>132,838</td><td>56.44%</td></tr>
+<tr class="selected"><td>KEGG</td><td>功能单元与通路</td><td>110,399</td><td>46.90%</td></tr>
+<tr><td>CAZy</td><td>碳水化合物活性酶及相关模块</td><td>3,732</td><td>1.59%</td></tr></tbody></table><p class="insight">表中 46.90% 的基因在 KEGG 中有匹配。一个基因可命中多个库，各库注释率不能相加。</p>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 13 页</span><button data-picture="assets/report/fig-24.png" type="button">完整注释表</button><button data-reading="db" type="button">功能数据库</button></footer>
+</section>
+<section aria-label="KEGG 功能分类与基因数" class="theme-function" data-nav="KEGG 功能分类与基因数" data-part="05 · 功能注释" id="s27-databases-1">
+<header class="slide-head"><div class="kicker">05 · 功能注释</div>
+<h2>KEGG 功能分类与<em>基因数</em></h2>
+</header>
+<div class="spread landscape">
+<div class="visual"><button aria-label="放大KEGG 功能分类基因数条形图" class="plate" type="button"><img alt="KEGG 功能分类基因数条形图" src="assets/report/fig-25.png"/></button></div>
+<div class="explain"><div><h3>横轴和颜色</h3><p>横轴为注释到各类别的基因数。颜色区分功能大类，其中蓝色代表代谢。</p></div><div><h3>碳水化合物代谢</h3><p>Carbohydrate metabolism 对应 <strong>2,197</strong> 个基因。一个基因可以参与多条通路。</p></div><div><h3>基因数与丰度</h3><p>这里统计有多少个基因。比较样本间的功能丰度，还需知道这些基因在各样本中的丰度。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 14 页</span><button data-picture="assets/report/fig-26.png" type="button">eggNOG 分类图</button></footer>
+</section><section aria-label="从基因丰度汇总成功能丰度" class="lesson-slide theme-function" data-nav="从基因丰度汇总成功能丰度" data-part="05 · 功能注释" id="s29a-function-sum">
+<header class="slide-head"><div class="kicker">05 · 功能注释</div><h2>从基因丰度汇总成功能丰度</h2></header>
+<p class="intro">同一功能可能由多个基因代表。把注释到该功能的基因丰度按样本汇总，就得到功能层面的丰度表。</p><div class="lesson-grid"><article class="lesson-card"><h3>汇总公式</h3><div class="lesson-formula">F<sub>k,j</sub> = Σ<sub>g∈G<sub>k</sub></sub>A<sub>g,j</sub></div><p>F<sub>k,j</sub> 是样本 j 中功能 k 的丰度；G<sub>k</sub> 是注释到功能 k 的基因集合；A<sub>g,j</sub> 是基因 g 在样本 j 中的归一化丰度。</p></article><article class="lesson-card"><h3>举个数值例子</h3><table class="lesson-table"><thead><tr><th>基因</th><th>功能注释</th><th>样本 1 TPM</th><th>样本 2 TPM</th></tr></thead><tbody><tr><td>g1</td><td>KO1</td><td>120</td><td>60</td></tr><tr><td>g2</td><td>KO1</td><td>80</td><td>40</td></tr><tr><td>g3</td><td>KO2</td><td>50</td><td>90</td></tr></tbody></table><p>KO1 的汇总丰度：样本 1 为 200，样本 2 为 100。</p></article><article class="lesson-card"><h3>这样做的好处</h3><p>许多基因行可压缩成更容易解释的功能类别，方便比较样本中某项功能相关基因的相对丰度模式。</p></article><article class="lesson-card"><h3>汇总规则要一致</h3><p>一个基因可能对应多个功能条目。需说明是否允许多重注释、如何避免重复计数。数据库未收录或无法注释的基因也会影响总量。</p></article></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">公式与 TPM 为教学示例</span></footer>
+</section><section aria-label="功能丰度与功能潜力" class="theme-function" data-nav="功能丰度与功能潜力" data-part="05 · 功能注释" id="s29-function-readout">
+<header class="slide-head"><div class="kicker">05 · 功能注释</div>
+<h2>功能丰度与<em>功能潜力</em></h2>
+</header>
+<div class="spread tall">
+<div class="visual"><button aria-label="放大KEGG 功能丰度聚类热图" class="plate" type="button"><img alt="KEGG 功能丰度聚类热图" src="assets/report/fig-33.png"/></button></div>
+<div class="explain"><div><h3>功能丰度</h3><p>把同一功能下各基因的丰度相加，就能比较这项功能在不同样本中的相对丰度。</p></div><div><h3>功能热图</h3><p>每行是一个 KEGG 功能编号（KO），每列是一个样本。同一行的颜色变化反映该功能在不同样本中的相对高低。</p></div><div><h3>功能潜力</h3><p>DNA 反映群落可能具备的功能。要判断基因是否表达，可看 RNA 或蛋白质数据。判断反应快慢还需活性测量。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 18 页</span><button data-picture="assets/report/fig-34.png" type="button">功能排序图</button><button data-picture="assets/report/fig-35.png" type="button">功能差异检验图</button><button data-reading="rfunc" type="button">R 示例</button><button data-jump="s29a-function-sum" type="button">功能丰度计算</button></footer>
+</section>
+<section aria-label="两组样本的功能组成怎样比较？" class="theme-function lesson-slide" data-nav="功能比较 · 单项功能与整体功能谱" data-part="05 · 功能注释" id="calc-functiontest">
+<header class="slide-head"><div class="kicker">05 · 功能注释</div><h2>两组样本的<em>功能组成</em>怎样比较？</h2></header>
+<p class="intro">同一张功能丰度表可以回答两个问题。每一行是一项功能，每一列是一份样本。A 是对照组，B 是处理组。</p>
+<div class="func-compare">
+<article><h3>看一行，比较一项功能</h3><p>例如，某个与碳水化合物代谢有关的 KO，在处理组中是否普遍更丰富？</p><p>沿着这一行看每份样本的相对丰度。先看同组样本之间的波动，再判断两组的差异是否稳定。</p></article>
+<article><h3>看整列，比较整体功能谱</h3><p>每份样本在所有 KO 上的丰度合起来，就是它的功能谱。处理组和对照组的功能谱是否有系统差异？</p><p>在相同的功能清单下比较样本。排序图展示样本之间的相似程度，组间差异还需整体检验。</p></article>
+</div>
+<div class="fig-take"><b>怎样解释？</b><span>一项功能更丰富，整体功能谱仍可能相似。即使整体有差异，也要逐项查看哪些功能发生变化。下一步可以追问，哪些微生物携带了相关基因？</span></div>
+<footer class="folio"><span class="folio-num"></span><button data-jump="s29-function-readout">回看功能热图</button><button data-jump="s30-species-function-join">功能来自哪些类群？</button></footer>
+</section>
+<section aria-label="同一个基因的分类与功能注释" class="theme-link" data-nav="同一个基因的分类与功能注释" data-part="06 · 物种与功能关联" id="s30-species-function-join">
+<header class="slide-head"><div class="kicker">06 · 物种与功能关联</div>
+<h2>同一个基因的<em>分类与功能注释</em></h2>
+</header>
+<p class="intro">同一行记录一个基因在各样本中的丰度、分类标签和功能编号。</p>
+<table class="numbers joined">
+<thead>
+<tr><th>基因编号</th><th>A1 丰度</th><th>A2 丰度</th><th>门水平注释</th><th>eggNOG</th><th>KO</th></tr></thead>
+<tbody>
+<tr><td>Cluster_185526</td><td>1.86 × 10⁻⁵</td><td>1.43 × 10⁻⁵</td><td>Gemmatimonadetes</td><td>COG1300</td><td>空白</td></tr>
+<tr class="selected"><td>Cluster_63037</td><td>6.95 × 10⁻⁶</td><td>3.45 × 10⁻⁶</td><td>Proteobacteria</td><td>COG1013</td><td>K03737</td></tr></tbody></table><p class="insight">第二行的基因归到变形菌门，并注释为 K03737。按类群和功能汇总各行的丰度，就能估计不同类群在某项功能中所占的份额。</p>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 20 页</span><button data-picture="assets/report/fig-40.png" type="button">原始对应表</button></footer>
+</section>
+<section aria-label="Circos 环形弦图 · 功能来自哪些类群？" class="theme-link" data-nav="Circos 环形弦图 · 功能来自哪些类群？" data-part="06 · 物种与功能关联" id="s31-circos-contribution">
+<header class="slide-head"><div class="kicker">06 · 物种与功能关联</div>
+<h2>Circos <em>环形弦图</em>能看出什么？</h2>
+</header>
+<div class="spread">
+<div class="visual"><button aria-label="放大类群与功能的 Circos 弦图" class="plate" type="button"><img alt="类群与功能的 Circos 弦图" src="assets/report/fig-41.png"/></button></div>
+<div class="explain"><div><h3>一项功能来自哪些类群？</h3><p>这张图把微生物类群与功能类别连起来。可以从一项功能找出相关类群，也可以从一个类群看它涉及哪些功能。</p></div><div><h3>从外圈沿连接带读图</h3><p>例如，找到右侧蓝色的 GH（糖苷水解酶类），沿带子看另一端连到哪些类群。连接同一功能的带越宽，表示该类群对应的基因丰度越高。</p></div><div><h3>带宽代表什么？</h3><p>这里的带宽反映相关基因的丰度。它不能直接说明酶活性，也不能据此判断微生物之间存在互作。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 21 页</span></footer>
+</section>
+<section aria-label="同一功能中各类群的份额" class="theme-link" data-nav="同一功能中各类群的份额" data-part="06 · 物种与功能关联" id="s29c-association-overview">
+<header class="slide-head"><div class="kicker">06 · 物种与功能关联</div>
+<h2>同一功能中<em>各类群的份额</em></h2>
+</header>
+<div class="fullplot"><button aria-label="放大各类群对不同功能的相对贡献度堆叠图" class="plate" type="button"><img alt="各类群对不同功能的相对贡献度堆叠图" src="assets/report/fig-42.png"/></button></div><p class="insight">每栏是一类功能，每根柱是一个样本。柱内的色块表示各类群在这项功能的基因总丰度中所占的比例。黑色代表其余类群（Other）。</p>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 22 页</span></footer>
+</section>
+<section aria-label="跨样本相关性热图的结果解读" class="theme-link" data-nav="跨样本相关性热图的结果解读" data-part="06 · 物种与功能关联" id="s32-correlation-heatmap">
+<header class="slide-head"><div class="kicker">06 · 物种与功能关联</div><h2>跨样本相关性热图：<em>结果怎么读</em></h2></header>
+<div class="spread tall">
+<div class="visual"><button aria-label="放大原报告的 Spearman 相关热图" class="plate" type="button"><img alt="原报告 Spearman 相关热图。行是微生物分类单元，列是免疫和临床指标。" src="assets/report/fig-43.png"/></button></div>
+<div class="explain">
+<div><h3>一格代表什么</h3><p>行是微生物分类单元，列是样本的免疫或临床指标。每格表示该类群丰度与该指标跨样本的 Spearman 秩相关。红色为正，蓝色为负，近白色表示相关较弱。色标给出约 −0.5、0、+0.5 的参照。</p></div>
+<div><h3>图中看得到的模式</h3><p>许多格子颜色较浅。CRP 列中 Cupriavidus、Burkholderia、Azoarcus 对应的格子呈红色并带星号，表示正相关达到图示阈值。IFN_wu 列有多处星号，红蓝方向并存，关联方向因类群而异。</p></div>
+<div><h3>显著性与限制</h3><p>原报告说明 * 为 p&lt;0.05，** 为 p&lt;0.01。图上未标具体相关系数、样本数、指标单位或多重检验校正方式。约 30 行 × 21 列对应最多约 630 次检验；若全部无关联且每次误报率为 0.05，预期误报 630 × 0.05 = 31.5 格。星号不能单独证明因果或稳定性。</p></div>
+</div>
+</div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">原报告图 · 原 PPT 第 23 页</span><button data-reading="corr" type="button">相关系数</button><button data-jump="s32b-correlation-demo" type="button">计算动画</button></footer>
+</section><section aria-label="Spearman 相关计算动画" class="lesson-slide theme-link corr-demo-slide" data-nav="Spearman 相关计算动画" data-part="06 · 物种与功能关联" id="s32b-correlation-demo">
+<header class="slide-head"><div class="kicker">06 · 物种与功能关联</div><h2>一格相关系数<em>怎样算出来</em></h2></header>
+<p class="intro">用 5 份模拟样本演示 Spearman ρ。每次取同一个属和一个指标，按样本编号配对。</p>
+<div class="calc-demo" id="corr-demo">
+<div class="calc-panel"><h3>输入表：每列是一份样本</h3><p>每列的属丰度合计 100%。下方 4 个检测指标为模拟数值，单位未知。</p>
+<table class="calc-input" id="corr-demo-input"><thead><tr><th>指标 / 样本</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5</th></tr></thead><tbody>
+<tr data-demo-kind="taxon"><th>Cupriavidus (%)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+<tr data-demo-kind="taxon"><th>Burkholderia (%)</th><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td></tr>
+<tr data-demo-kind="taxon"><th>Azoarcus (%)</th><td>3</td><td>5</td><td>1</td><td>4</td><td>2</td></tr>
+<tr data-demo-kind="taxon"><th>Pseudomonas (%)</th><td>4</td><td>3</td><td>5</td><td>1</td><td>2</td></tr>
+<tr data-demo-kind="taxon"><th>其他类群 (%)</th><td>87</td><td>86</td><td>88</td><td>89</td><td>90</td></tr>
+<tr data-demo-kind="metric"><th>CRP（模拟值）</th><td>2</td><td>1</td><td>4</td><td>3</td><td>5</td></tr>
+<tr data-demo-kind="metric"><th>IFN_wu（模拟值）</th><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td></tr>
+<tr data-demo-kind="metric"><th>IL_10（模拟值）</th><td>1</td><td>3</td><td>2</td><td>5</td><td>4</td></tr>
+<tr data-demo-kind="metric"><th>ESR（模拟值）</th><td>3</td><td>5</td><td>1</td><td>4</td><td>2</td></tr>
+</tbody></table>
+</div>
+<div class="calc-panel"><h3>结果矩阵：按格子演算</h3><p>点击任意一格，查看左表对应两行的秩、差值和 p 值。</p>
+<table aria-label="模拟数据的 Spearman 相关矩阵" class="corr-mini-matrix" id="corr-demo-output"></table>
+<div aria-live="polite" class="corr-progress" id="corr-demo-progress">0 / 16 格已计算</div>
+<div aria-live="polite" class="corr-detail" id="corr-demo-detail">按“单步”或“播放计算”，从 Cupriavidus × CRP 开始。</div>
+<div class="corr-controls"><button data-corr-action="step" type="button">单步</button><button data-corr-action="play" type="button">播放计算</button><button data-corr-action="reset" type="button">重置</button></div>
+</div>
+</div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">模拟数据 · 5 份样本，无并列秩，双侧精确置换</span><button data-reading="corr" type="button">并列秩怎么算</button><button data-jump="s32-correlation-heatmap" type="button">返回报告原图</button></footer>
+</section>
+<section aria-label="类群之间的相关网络" class="theme-link" data-nav="类群之间的相关网络" data-part="06 · 物种与功能关联" id="s33-network">
+<header class="slide-head"><div class="kicker">06 · 物种与功能关联</div>
+<h2>类群之间的<em>相关网络</em></h2>
+</header>
+<div class="spread wide">
+<div class="visual"><button aria-label="放大微生物类群间的相关网络" class="plate" type="button"><img alt="微生物类群间的相关网络" src="assets/report/fig-44.png"/></button></div>
+<div class="explain"><div><h3>节点</h3><p>每个点代表一个类群，节点大小反映丰度。</p></div><div><h3>连线</h3><p>红线表示正相关，绿线表示负相关。线越粗，相关越强。连线数量受筛选标准影响。</p></div><div><h3>共同变化的原因</h3><p>两个类群可能同时受环境因素影响。仅凭相关网络，无法判定它们存在合作或竞争关系。</p></div></div></div>
+<footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 24 页</span><button data-reading="rnet" type="button">R 示例</button><button data-reading="source" type="button">图表来源</button></footer>
+</section>
+<section class="theme-closing closing" id="s39-closing" data-part="结束页" data-nav="联系方式 · 黄利东" aria-label="内蒙古农业大学 黄利东 联系方式">
+<button class="diatom-photo" type="button" data-picture="assets/diatom-csiro-7632.jpg" aria-label="放大硅藻扫描电镜照片"><img src="assets/diatom-csiro-7632.jpg" alt="硅藻的扫描电子显微镜照片，CSIRO ScienceImage 7632" width="1861" height="1220"/></button>
+<div class="contact-details">
+<p>内蒙古农业大学</p>
+<h2>黄利东</h2>
+<a class="contact-email" href="mailto:ldhuang@imau.edu.cn">ldhuang@imau.edu.cn</a>
+</div>
+<footer class="folio"><span class="folio-num"></span><span class="diatom-credit">硅藻扫描电镜图　<a href="https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_7632_SEM_diatom.jpg" target="_blank" rel="noopener">CSIRO</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span></footer>
+</section>
+</div>
+</div>
+<dialog aria-labelledby="reader-title" id="reader">
+<div class="reader-head">
+<h2 id="reader-title"></h2>
+<button aria-label="关闭" class="menu-close" type="button">×</button>
+</div>
+<div class="reader-body"></div>
+</dialog>
+<template id="read-library">
+<article><h2>建库与测序原理</h2><h3>文库</h3><p>测序前，样本 DNA 经过片段化、接头连接、纯化和质量检查。插入片段来自样本，接头提供测序所需的已知序列。</p><h3>PCR 与 PCR-free</h3><p>PCR 可以增加文库分子的数量，也可能引入扩增偏差。PCR-free 省略文库扩增，仍然需要建库。</p><h3>Qubit</h3><p>荧光定量可以估计双链 DNA 浓度。片段长度分布和可扩增文库浓度需要分别评估。</p><h3>边合成边测序</h3><p>以 Illumina 短读长平台为例，仪器记录每一轮合成的荧光信号，将信号转换成碱基序列和质量值。</p></article></template>
+<template id="read-quality">
+<article><h2>碱基质量值</h2><h3>Phred 质量值</h3><p>Q = −10 × log₁₀（估计错误概率）。Q20、Q30 和 Q40 分别对应约 1%、0.1% 和 0.01% 的错误概率。</p><h3>质量字符</h3><p>FASTQ 用字符存储每个碱基的质量值。本例中，I 对应高质量的碱基，# 对应低质量的碱基。</p><h3>Q30 占比</h3><p>通常指质量值达到或超过 30 的碱基占比。原报告表头标为 &gt;Q30，课件沿用表头的写法。</p></article></template>
+<template id="read-bias">
+<article><h2>样本与技术偏差</h2><h3>取样与保存</h3><p>样本的位置、时间、保存方式和取样量影响代表性。低生物量样本尤其容易受到外源 DNA 的影响。</p><h3>提取与建库</h3><p>不同微生物的裂解效率不同，扩增也可能改变不同片段的比例。</p><h3>宿主过滤</h3><p>参考序列不完整可能导致宿主读段残留。宿主与微生物共有的保守序列也可能被误删。</p><h3>对照与重复</h3><p>空白对照有助于识别外源污染，生物学重复有助于估计样本间的自然变异。</p></article></template>
+<template id="read-kmer">
+<article><h2>k-mer 与序列重叠</h2><h3>k-mer</h3><p>一段长度为 k 的连续序列。下例中 k 为 4，相邻两个片段重叠 3 个碱基。</p><pre class="code-panel"><code>原序列：ATGCGTAC
+k = 4
+
+ATGC   位置 1–4
+TGCG   位置 2–5
+GCGT   位置 3–6
+CGTA   位置 4–7
+GTAC   位置 5–8</code></pre><h3>组装图</h3><p>把每个 4-mer 的前 3 个碱基和后 3 个碱基分别看作两个节点，4-mer 表示它们之间的一条边。</p><h3>组装的不确定性</h3><p>较短的 k-mer 更容易在不同位置重复，较长的 k-mer 更容易受覆盖不足影响。重复序列和近缘菌株会增加组装图的分支。</p></article></template>
+<template id="read-orf">
+<article><h2>编码基因与非编码 RNA 基因</h2><h3>开放读码框</h3><p>在同一个读码框内，由起始密码子延伸至终止密码子的区段可能编码蛋白质。Prodigal 等软件据此结合序列特征预测编码区域。</p><h3>核糖体 RNA（rRNA）</h3><p>核糖体的组成部分。16S rRNA 基因也常用于原核生物的分类。</p><h3>转运 RNA（tRNA）</h3><p>在蛋白质合成过程中搬运氨基酸。rRNA 和 tRNA 基因编码功能性 RNA，需要与蛋白编码基因分开识别。</p></article></template>
+<template id="read-tpm">
+<article><h2>TPM 的计算</h2><h3>长度校正</h3><p>样本内每个基因的读段数除以基因长度（kb）。示例中，A 和 B 的结果都是每 kb 100 条读段。</p><h3>样本内归一化</h3><p>将每个基因的长度校正值除以样本内所有基因的长度校正值之和，再乘以 1,000,000。</p><h3>两基因示例</h3><p>假设该样本只统计 A、B 两个基因，分母为 100 + 100 = 200。A 和 B 各占一半，TPM 各为 500,000。DNA 层面的相对丰度不能直接说明转录水平。</p></article></template>
+<template id="read-taxonomy">
+<article><h2>分类数据库与 Krona 图</h2><h3>分类名称</h3><p>GTDB 和 NCBI Taxonomy 提供分类信息。数据库版本及分类体系会影响名称和层级。有的体系不设置“界”。</p><h3>标记序列数据库</h3><p>SILVA 常用于核糖体 RNA 序列的分类，UNITE 常用于真菌 ITS 分类。</p><h3>Krona 图</h3><p>从内向外逐层细分微生物类群。同一层上，扇区所占的角度反映相对比例。</p><div aria-label="Krona 多层环状图示意：中心为根，外层逐级细分" class="krona-wrap" role="img">
+<div class="krona-ring outer"></div>
+<div class="krona-ring middle"></div>
+<div class="krona-ring inner"></div>
+<div class="krona-core"><b>Bacteria</b><span>ROOT · 示意</span></div>
+<span class="krona-tip t1" style="--tip:#4f91b9;">内圈：高阶元</span>
+<span class="krona-tip t2" style="--tip:#d18a34;">外圈：更细的类群</span>
+</div></article></template>
+<template id="read-cluster">
+<article><h2>热图的标准化与聚类</h2><h3>行标准化</h3><p>若采用行 z 分数，同一行的数值先减去行均值，再除以行标准差。颜色反映该行内部的相对高低，不能直接比较不同行的绝对丰度。</p><h3>层级聚类</h3><p>按照相似程度逐步合并特征或样本，得到聚类树。距离算法、连接方式和选入的特征都会影响分支。样本聚类树不表示物种的进化关系。</p></article></template>
+<template id="read-distance">
+<article><h2>降维方法与样本距离</h2><h3>PCA 主成分分析</h3><p>从样本的特征矩阵出发，寻找样本间变异较大的方向。</p><h3>PCoA 主坐标分析</h3><p>从样本间距离出发，在低维空间里尽量保留原有的距离关系。</p><h3>NMDS 非度量多维尺度分析</h3><p>尽量保留距离的远近次序。Stress 衡量低维表示与原始距离排序的偏离程度。</p><h3>常见距离</h3><p>Bray–Curtis 考虑丰度差异，二元 Jaccard 只看是否检出。欧氏距离衡量两点的直线距离。UniFrac 考虑系统发育树，加权版本还考虑丰度。</p></article></template>
+<template id="read-tests">
+<article><h2>三种检验的适用条件</h2>
+<h3>同一组样本，换一种图会改变检验结果吗？</h3>
+<p>例如，对照组 A 和处理组 B 各有 3 份独立样本。先计算 6 份样本的 Bray–Curtis 距离矩阵，再分别画 <a href="https://vegandevs.github.io/vegan/reference/metaMDS.html" target="_blank" rel="noopener">NMDS</a> 和 <a href="https://vegandevs.github.io/vegan/reference/wcmdscale.html" target="_blank" rel="noopener">PCoA</a> 图。两张图上点的位置可以不同。用相同的距离矩阵、分组、模型和同一套置换做 PERMANOVA，得到的 R² 和 p 值相同。换图不必重做检验。</p>
+<h3>哪些样本可以交换组别？</h3>
+<p>独立随机分组的样本可按设计交换组别。若比较同一地块处理前后的群落，置换时只能在同一对内交换前后标签。还要检查两组样本各自在组内的分散程度，以免把组内波动的差异误解为组间位置的差异。</p>
+<h3>ANOVA · 比较单个指标的均值</h3>
+<p>独立样本各有一个响应值。普通单因素 ANOVA 假设残差近似正态，各组方差相近。若有配对或重复测量，分析时要保留样本之间的对应关系。<a href="https://www.itl.nist.gov/div898/handbook/prc/section4/prc433.htm" target="_blank" rel="noopener">NIST 方差分析与均值检验</a></p>
+<h3>ANOSIM · 比较样本间距离的秩</h3>
+<p>适合用一个分组因素判断组间距离的秩是否普遍较高。若某一组特别分散，R 也会受到影响。<a href="https://vegandevs.github.io/vegan/reference/anosim.html" target="_blank" rel="noopener">vegan 的 ANOSIM 文档</a></p>
+<h3>PERMANOVA · 估计因素解释的群落变异</h3>
+<p>适合分析一个或多个因素与群落组成的关系。比较不同处理时，可视研究设计纳入地点等因素。<a href="https://vegandevs.github.io/vegan/reference/adonis.html" target="_blank" rel="noopener">vegan 的 PERMANOVA 文档</a></p>
+</article></template>
+<template id="read-anosim-report">
+<article><h2>原报告中的 ANOSIM 图</h2>
+<p>图中 Between 是组间距离的秩，A、B 分别是各组内部距离的秩。R = −0.103，组间平均秩略低于组内。p = 0.734，现有证据不足以支持组间距离普遍更大。</p>
+<p>这张图来自原报告第 11 页，和课件的六份模拟样本属于两套数据。</p>
+<img alt="原报告中的 ANOSIM 距离秩箱线图，R 为负 0.103，p 为 0.734" src="assets/report/fig-20.png"/>
+</article></template>
+<template id="read-lda">
+<article><h2>从线性判别到 LEfSe 效应量</h2>
+<h3>给样本找一个便于区分组别的方向</h3>
+<p>已知每份样本的组别和两个属的相对丰度 X、Y，线性判别分析用 z = aX + bY 把一份样本变成一个数。系数 a、b 决定投影方向。两个系数同时乘同一个非零常数，判别准则不变。</p>
+<p>本例两组各有三份独立样本。用两组投影均值之差的平方除以两组投影样本方差之和，选择比值 J 最大的方向。若两组的组内协方差矩阵之和 S 可逆，最优方向与 S⁻¹(μA − μB) 成比例，μA、μB 分别是两组的平均丰度向量。演算表把绝对值较大的系数缩放到 1。</p>
+<h3>LEfSe 条形图为什么每个类群都有一根柱？</h3>
+<p>投影值 z 属于样本，J 衡量一个方向区分两组的能力。LEfSe 还要估计各个候选特征的效应量。原始方法结合丰度的组间差异与判别方向上的差异，通过重复抽样估计效应，缩放后取以 10 为底的对数。图中每根条形对应一个特征的得分。</p>
+<p><a href="https://web.stanford.edu/class/ee368/Handouts/Lectures/2018_Winter/10-EigenImages.pdf#page=18" target="_blank" rel="noopener">Fisher 线性判别准则</a>　<a href="https://link.springer.com/article/10.1186/gb-2011-12-6-r60" target="_blank" rel="noopener">Segata 等的 LEfSe 原始论文</a></p>
+</article></template>
+<template id="read-metastats">
+<article><h2>单个类群的组间比较</h2><h3>先看研究设计</h3><p>每幅箱线图比较一个属在 A、B 两组中的丰度。先核对独立样本数，以及两组是否来自同一批研究对象。配对样本要保留配对关系。</p><h3>如何解读差异</h3><p>中位数反映丰度的典型水平。箱体是否重叠不能单独判定差异是否显著。具体检验方法和 p 值是否经过校正，需要查阅报告的方法说明。</p><h3>多重比较</h3><p>同时检验许多类群时，偶然得到较小 p 值的可能性也会增加。BH 等方法可用于控制错误发现率。</p><h3>差异大小</h3><p>组间差值或倍数变化反映差异的大小，样本量和组内波动会影响估计的稳定性。</p><p><a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html" target="_blank" rel="noopener">多重检验校正</a></p></article></template>
+<template id="read-db">
+<article><h2>功能数据库</h2><h3>eggNOG、KEGG 与 GO</h3><p>eggNOG 按直系同源群归类。KEGG 用 KO 编号连接基因和通路。GO 从生物过程、分子功能和细胞组分三个方面描述功能。</p><h3>NR 与 Swiss-Prot</h3><p>NR 收录广泛的蛋白序列，Swiss-Prot 提供人工审校的蛋白注释。序列相似为功能推断提供线索。</p><h3>专门数据库</h3><p>CAZy 关注碳水化合物活性酶及相关模块。CARD、VFDB 和 PHI-base 分别收录耐药相关信息、毒力相关信息和病原体与宿主的互作证据。仅有序列匹配无法判定表型。</p><h3>注释率的分母</h3><p>各表使用的基因集合可能不同。示例中的基因目录规模和功能注释表来自不同的统计表，不可直接用前者反算后者的注释率。</p></article></template>
+<template id="read-corr">
+<article><h2>相关系数与显著性</h2><h3>Pearson 相关</h3><p>衡量两个变量之间的线性关系，对极端值较敏感。</p><h3>Spearman 相关</h3><p>分别给两列数值排秩，再算两列秩的 Pearson 相关。并列时取平均名次，例如并列第 2、3 名的两个数都记作 2.5。</p><h3>相关强度</h3><p>相关系数的取值在 −1 与 1 之间，绝对值越大，关系越强。样本量会影响 p 值。同时检验多对变量时还应考虑多重比较。</p></article></template>
+<template id="read-source">
+<article><h2>图表来源</h2><h3>报告图表</h3><p>课件中的报告图表取自《【报告解读PPT】+宏基因组》。各页所标的原 PPT 页码指向这份材料。部分表格节选了原表的行或列。</p><h3>样本范围</h3><p>不同图表使用的样本名、分组和统计范围可能不同。各图中的结果仅对应本图展示的数据。</p><h3>示意与计算</h3><p>文库、读段、序列重叠、基因位置和集合示意用于解释概念。N50 与丰度的简化计算不代表样本测量值。</p></article></template>
+<template id="read-rgene">
+<article><h2>基因丰度、聚类与共有基因</h2><p class="plain-lede">计数表每行一个基因，每列一个样本。长度表首列为唯一基因 ID，length 列为长度（bp）。</p><p>示例中，读段计数大于零记为检出。</p><div class="code-cols">
+<div class="code-col">
+<h3>读入、长度校正、TPM 式归一化</h3>
+<pre class="code-panel"><code>mat &lt;- as.matrix(read.csv(
+  "gene_counts.csv", row.names = 1, check.names = FALSE))
+L &lt;- read.csv("gene_length.csv", row.names = 1)
+len_kb &lt;- L[rownames(mat), "length"] / 1000
+stopifnot(all(len_kb &gt; 0), all(colSums(mat) &gt; 0))
+
+# 先除以基因长度，再按样本总量归一
+mat_len &lt;- sweep(mat, 1, len_kb, "/")
+tpm &lt;- sweep(mat_len, 2, colSums(mat_len), "/") * 1e6</code></pre>
+</div>
+<div class="code-col">
+<h3>相关性、层级聚类、Core / Pan</h3>
+<pre class="code-panel"><code># 样本之间的 Spearman 相关
+r &lt;- cor(tpm, method = "spearman")
+hc &lt;- hclust(as.dist(1 - r), method = "average")
+plot(hc)
+
+# 检出有无：默认任一 count &gt; 0
+present &lt;- mat &gt; 0
+core &lt;- rownames(mat)[rowSums(present) == ncol(mat)]
+pan &lt;- rownames(mat)[rowSums(present) &gt; 0]</code></pre>
+</div>
+</div></article></template>
+<template id="read-rtax">
+<article><h2>样本距离与群落检验</h2><p class="plain-lede">rel 为相对丰度矩阵，行是样本，列是物种。示例假定两组样本独立，group 与行顺序一致。</p><p>示例使用 vegan 包。配对数据和重复测量不适用此处的独立分组假设。</p><div class="code-cols">
+<div class="code-col">
+<h3>距离、PCoA、NMDS</h3>
+<pre class="code-panel"><code>library(vegan)
+set.seed(42)
+group &lt;- factor(group)
+d &lt;- vegdist(rel, method = "bray")
+
+# PCoA（经典多维尺度）
+pcoa &lt;- cmdscale(d, k = 2, eig = TRUE)
+plot(pcoa$points[, 1:2], col = as.integer(group), pch = 19)
+
+# NMDS 排序
+nm &lt;- metaMDS(rel, distance = "bray", k = 2)
+plot(scores(nm, display = "sites"), pch = 19,
+     col = as.integer(group))</code></pre>
+</div>
+<div class="code-col">
+<h3>整体检验与差异物种</h3>
+<pre class="code-panel"><code>permutest(betadisper(d, group), permutations = 999)
+adonis2(d ~ group, permutations = 999)
+anosim(d, group, permutations = 999)
+
+# 每个物种做两组 Wilcoxon，再做 BH 校正
+p &lt;- apply(rel, 2, function(x)
+  wilcox.test(x ~ group)$p.value)
+q &lt;- p.adjust(p, method = "BH")</code></pre>
+</div>
+</div></article></template>
+<template id="read-rfunc">
+<article><h2>基因与功能丰度汇总</h2><p class="plain-lede">丰度表按基因 ID 对齐。每个基因向每个不同 KO 全额计入一次，分母为样本内所有 KO 的丰度之和。</p><p>示例中，丰度表的行名为基因编号，meta 表包含唯一样本名 sample 及独立分组 group。</p><div class="code-cols">
+<div class="code-col">
+<h3>按基因对齐，再按功能求和</h3>
+<pre class="code-panel"><code>ann &lt;- read.delim("annotation.tsv")
+ab &lt;- read.csv("gene_abundance.csv",
+               row.names = 1, check.names = FALSE)
+
+ann &lt;- unique(ann[c("gene_id", "KO")])
+x &lt;- merge(ann,
+  data.frame(gene_id = rownames(ab), ab,
+             check.names = FALSE),
+  by = "gene_id")
+m &lt;- aggregate(. ~ KO, data = x[, c("KO", colnames(ab))],
+               FUN = sum)
+rownames(m) &lt;- m$KO; m$KO &lt;- NULL</code></pre>
+</div>
+<div class="code-col">
+<h3>组成与两组差异检验</h3>
+<pre class="code-panel"><code># 每个样本内，各功能占总功能丰度的比例
+stopifnot(all(colSums(m) &gt; 0))
+rel &lt;- sweep(m, 2, colSums(m), "/")
+
+# meta 含 sample、group，且与 m 的列对应
+g &lt;- meta[match(colnames(m), meta$sample), "group"]
+stopifnot(!anyNA(g), length(unique(g)) == 2)
+p &lt;- apply(rel, 1, function(x)
+  wilcox.test(x ~ g)$p.value)
+q &lt;- p.adjust(p, method = "BH")
+head(data.frame(KO = names(p), p = p, q = q))</code></pre>
+</div>
+</div></article></template>
+<template id="read-rnet">
+<article><h2>相关热图与网络</h2><p class="plain-lede">x 为完整数值矩阵，行是独立样本，列是物种或功能。先移除常数列，再对每对特征检验一次。</p><p>示例采用 psych 和 igraph。相关矩阵上三角保存 BH 校正结果，取上三角筛选后再镜像。</p><div class="code-cols">
+<div class="code-col">
+<h3>相关矩阵与显著性</h3>
+<pre class="code-panel"><code>ct &lt;- psych::corr.test(x, method = "spearman",
+                       adjust = "BH", ci = FALSE)
+r &lt;- ct$r
+q &lt;- ct$p
+keep &lt;- upper.tri(q) &amp; is.finite(q) &amp;
+        q &lt; 0.05 &amp; abs(r) &gt;= 0.5
+adj &lt;- keep | t(keep)</code></pre>
+</div>
+<div class="code-col">
+<h3>网络与热图</h3>
+<pre class="code-panel"><code>library(igraph)
+g &lt;- graph_from_adjacency_matrix(
+  adj * 1, mode = "undirected", diag = FALSE)
+ij &lt;- as_edgelist(g, names = FALSE)
+plot(g, edge.width = 2 * abs(r[ij]))
+
+heatmap(r, scale = "none", symm = TRUE,
+        col = hcl.colors(51, "Blue-Red 3"),
+        breaks = seq(-1, 1, length.out = 52))</code></pre>
+</div>
+</div></article></template>
+<div aria-hidden="true" class="deck-menu" id="deck-menu">
+<div aria-labelledby="menu-title" aria-modal="true" class="menu-panel" role="dialog">
+<div class="menu-head">
+<div>
+<div class="eyebrow">微生物宏基因组数据分析基础</div>
+<h2 id="menu-title">课件目录</h2>
+</div>
+<input aria-label="搜索课件标题和正文" autocomplete="off" id="menu-search" placeholder="搜索课件" type="search"/>
+<button aria-label="关闭目录" class="menu-close" id="menu-close" type="button">×</button>
+</div>
+<div class="menu-grid" id="menu-grid"></div>
+<p hidden="" id="menu-empty" role="status">没有匹配的页面</p>
+</div>
+</div>
+<noscript>
+<div style="padding:24px;color:#fff;font-family:sans-serif;">这份 reveal.js 课件需要启用 JavaScript 才能播放。请使用较新的 Edge、Chrome 或 Firefox 打开。</div>
+</noscript>
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/zoom.js"></script>
+<script type="application/json" id="workbook-data">
+{
+  "phred": [["位点","碱基","质量值 Q"],["1","A",40],["2","C",35],["3","G",30],["4","T",20],["5","C",32],["6","G",31],["7","G",37],["8","A",2]],
+  "qc": [["样本","reads_R1","reads_R2","base_R1","base_R2",">Q30%","GC%","表列 Gb"],["A1",48936992,48936992,7072720169,7240102420,93.7,63.63,14.31],["A2",38672806,38672806,5591911862,5726641069,93.76,63.04,11.32],["A3",59336041,59336041,8727712807,8835592236,95.84,63.86,17.56],["A4",44447450,44447450,6622027399,6550416445,96.15,63.54,13.17],["B1",56519760,56519760,8418239368,8319750149,96,62.7,16.74],["B2",55706172,55706172,8188711395,8297260890,95.78,62.33,16.49],["B3",57673162,57673162,8593934828,8491915142,96.07,62.54,17.09],["B4",40117178,40117178,5808781293,5936888452,93.82,62.4,11.75],["B5",53767045,53767045,8013297646,7922126043,96.09,62.53,15.94],["B6",56995905,56995905,8387972670,8489366843,96.01,63.12,16.88]],
+  "asm": [["样本","总长 bp","条数","表列均长","最大","最小","GC%","N50","N90"],["A1",25964143,32047,810.19,30674,500,68.19,780,534],["A2",14668809,18868,777.44,10144,500,68.57,755,532],["A3",40694051,49772,817.61,31818,500,67.5,774,532],["A4",21278895,26886,791.45,24585,500,69.14,769,533],["B1",24481305,34641,706.71,16522,500,66.36,678,525],["B2",23368893,32818,712.08,52118,500,66.53,677,524],["B3",34573359,44724,773.04,11735,500,65.37,728,529],["B4",14993881,19931,752.29,8417,500,66.06,714,527],["B5",27084882,35287,767.56,7394,500,66.38,723,528],["B6",34055335,43618,780.76,25260,500,66.84,749,531]],
+  "orf": [["编号","起点","终点","G+C 个数"],["ORF1",1,300,150],["ORF2",401,1000,390],["ORF3",1201,1650,270]],
+  "orfReport": [["范围","总长 bp","基因数","表列均长","最长 bp","GC%"],["A1",74407746,138744,536.3,7542,66.48],["A2",41278836,77537,532.38,7314,66.73],["A3",114471108,213145,537.06,6879,66.36],["A4",52623672,98290,535.39,7542,67.65],["B1",81077223,153615,527.79,3654,65.76],["B2",80228742,151452,529.73,6831,65.74],["B3",92776707,175903,527.43,5832,64.54],["B4",43925322,84553,519.5,5745,64.9],["B5",78432003,149203,525.67,4878,65.15],["B6",81536064,154854,526.54,7584,65.86],["目录",490218918,896995,546.51,7584,65.24]],
+  "genes": [["基因","长度 bp","A1","A2","A3","B1","B2","B3"],["g1",1000,60,50,56,0,0,0],["g2",2000,20,30,24,50,54,42],["g3",1000,20,25,22,28,26,31],["g4",1000,0,0,0,47,47,30],["g5",500,5,5,5,0,0,0],["g6",500,0,0,0,0,0,9]],
+  "depth": [["样本","总读段","基因读段","基因 bp"],["S1",10000000,100,1000],["S2",20000000,200,1000],["S3",20000000,250,1000]],
+  "taxa": [["类群","A1","A2","A3","B1","B2","B3"],["甲属",40,38,43,10,12,11],["乙属",20,22,19,50,45,47],["丙属",40,36,38,30,39,34],["丁属",0,4,0,10,4,8]],
+  "stress": [["样本对","原距离","图上距离"],["A1–A2",0.1,1],["A1–B1",0.4,3],["A2–B1",0.5,2]],
+  "lefse": [["类群 %","A1","A2","A3","B1","B2","B3"],["属 X",12,10,14,3,4,2],["属 Y",2,3,2,8,7,9]],
+  "subclass": [["子组","A 组 1","A 组 2","B 组 1","B 组 2"],["地点 1",10,12,3,4],["地点 2",11,14,2,5]],
+  "anno": [["目录","总基因数","KEGG","GO","两库共有"],["小目录",100,47,56,31],["大目录",200,94,108,52]],
+  "link": [["基因","类群","功能","S1","S2"],["g1","甲属","GH",30,15],["g2","甲属","GH",10,5],["g3","乙属","GH",40,40],["g4","甲属","GT",20,40],["g5","乙属","GT",60,20],["g6","丙属","CE",15,30]],
+  "net": [["类群 %","M1","M2","M3","M4","M5","M6"],["甲属",1,2,3,4,5,6],["乙属",3,5,6,7,10,12],["丙属",8,7,6,5,4,3],["丁属",2,6,1,5,3,4]],
+  "flux": [["样本","已比对","多位置","未比对","唯一中属甲"],["T1",800,100,200,350],["T2",1800,200,200,800]],
+  "over": [["类群","A1","A2","B1","B2"],["甲",80,72,40,27],["乙",20,28,60,73]]
+}
+</script>
+<script src="assets/js/workbook.js"></script>
+<script src="assets/js/deck.js"></script>
+<template id="read-classification"><article><h2>分类依据与报告原文</h2>
+<h3>原报告能确认什么？</h3><p>原 PPT 第 2 页将物种水平分析放在非冗余基因集构建之后。第 3 页项目摘要列出了 NR、eggNOG、KEGG 和 CAZy。第 8 页展示门水平的相对丰度图，没有给出这张图使用的数据库版本、分类算法或丰度计算方法。摘要中的 NR 注释率 89.85% 和单根柱中某个门的占比含义不同。</p>
+<h3>参考序列怎样对应分类名称？</h3><p>NR 提供用于比对的蛋白质序列。<a href="https://www.ncbi.nlm.nih.gov/datasets/docs/v2/data-processing/taxonomy-processing/taxonomy/" target="_blank" rel="noopener">NCBI Taxonomy</a> 提供分类编号（TaxID）、生物名称和分类层级。若多个匹配的分类结果不同，一种做法是采用它们能共同支持的最细层级，称为最低共同祖先（LCA）。</p>
+<h3>按哪些数值画柱子？</h3><p>本页用模拟数据演示将同一门的基因丰度求和。<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6917582/" target="_blank" rel="noopener">一项海洋生物膜研究</a>给出了类似的分类和汇总方法。其他流程也可能直接对读段分类，或根据标记基因估计丰度。要确认本图的做法，需要查看该项目的物种注释方法和丰度表说明。</p>
+</article></template>
+<template id="read-methods"><article><h2>统计方法与概念参考</h2>
+<h3>演算表的数据范围</h3><p>标有原 PPT 页码的表格摘自报告，保留初始数值。每张模拟表独立定义样本和单位。修改蓝色数字后，共用这张表的演算会同步更新，讲解页和原图仍显示初始案例。结果使用未舍入数字计算，屏幕上的中间值按显示位数取舍。手算时保留更多小数可减少尾数偏差。</p>
+<h3>碱基质量与计数</h3><p><a href="https://training.galaxyproject.org/training-material/topics/sequence-analysis/faqs/quality_score.html" target="_blank" rel="noopener">Galaxy Training 的质量值说明</a>介绍 Phred 与错误概率。质控演算的 &gt;30 沿用报告表头，另列 ≥30 作为口径比较。</p>
+<h3>α 多样性</h3><p><a href="https://vegandevs.github.io/vegan/reference/diversity.html" target="_blank" rel="noopener">vegan 的 Shannon 与 Simpson 指数</a>、<a href="https://scikit.bio/docs/latest/generated/skbio.diversity.alpha.chao1.html" target="_blank" rel="noopener">偏差校正型 Chao1</a>。</p>
+<h3>普通方差分析与群落检验</h3><p><a href="https://www.itl.nist.gov/div898/handbook/prc/section4/prc433.htm" target="_blank" rel="noopener">NIST 单因素方差分析表</a>给出平方和、自由度与 F 检验。<a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html" target="_blank" rel="noopener">SciPy 的单因素检验说明</a>列出假设。群落部分参见 <a href="https://vegandevs.github.io/vegan/reference/adonis.html" target="_blank" rel="noopener">PERMANOVA</a> 和 <a href="https://vegandevs.github.io/vegan/reference/betadisper.html" target="_blank" rel="noopener">组内离散度</a>。</p>
+<h3>从丰度差到系统发育距离</h3><p>Bray–Curtis 在类群间逐项比较丰度。UniFrac 用一棵有根系统发育树将各类群连起来，丰度表中每个类群都要对应一个树梢。<a href="https://scikit.bio/docs/latest/generated/skbio.diversity.beta.unweighted_unifrac.html" target="_blank" rel="noopener">非加权 UniFrac</a> 只用检出信息区分共享与独有的分支。<a href="https://scikit.bio/docs/latest/generated/skbio.diversity.beta.weighted_unifrac.html" target="_blank" rel="noopener">加权 UniFrac</a> 考虑分支下的丰度差。热图中的丰度聚类树不能直接当作系统发育树。</p>
+<h3>投影与方差</h3><p><a href="https://online.stat.psu.edu/stat505/Lesson11" target="_blank" rel="noopener">宾州州立大学的 PCA 讲义</a>介绍了最大投影方差与协方差矩阵特征向量的关系。二维动画用角度展示方向的变化。演算表在四维空间中求协方差矩阵的特征向量。</p>
+<h3>β 多样性与排序</h3><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6482663/" target="_blank" rel="noopener">UniFrac 的定义</a>、<a href="https://vegandevs.github.io/vegan/reference/wcmdscale.html" target="_blank" rel="noopener">PCoA 双中心化与特征值</a>、<a href="https://vegandevs.github.io/vegan/reference/monoMDS.html" target="_blank" rel="noopener">NMDS 单调拟合与 Stress</a>。课件演示采用相同原距离共用同一个拟合值的约束。</p>
+<h3>单特征检验与多重校正</h3><p><a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000352" target="_blank" rel="noopener">White 等的 Metastats 论文</a>、<a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html" target="_blank" rel="noopener">Spearman 秩相关</a>、<a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html" target="_blank" rel="noopener">R 的 BH 校正说明</a>。</p>
+<h3>Contig 与 N50</h3><p><a href="https://www.genome.gov/genetics-glossary/Contig" rel="noopener" target="_blank">NHGRI：Contig</a>；<a href="https://www.ncbi.nlm.nih.gov/projects/genome/glossary.shtml" rel="noopener" target="_blank">NCBI Genome Glossary：N50</a>；<a href="https://www.ncbi.nlm.nih.gov/grc/help/definitions/" rel="noopener" target="_blank">NCBI Genome Reference Consortium：assembly terminology</a>。</p>
+<h3>Bray–Curtis、NMDS 与 ANOSIM</h3><p><a href="https://vegandevs.github.io/vegan/reference/vegdist.html" rel="noopener" target="_blank">vegan vegdist 文档</a>；<a href="https://vegandevs.github.io/vegan/reference/metaMDS.html" rel="noopener" target="_blank">metaMDS 文档</a>；<a href="https://vegandevs.github.io/vegan/reference/anosim.html" rel="noopener" target="_blank">anosim 文档</a>，包含群落距离、排序与置换检验说明。</p>
+<h3>LEfSe</h3><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3218848/" rel="noopener" target="_blank">Segata et al. 2011, Metagenomic biomarker discovery and explanation</a>，介绍 Kruskal–Wallis、Wilcoxon 与 LDA 效应量的分析流程。</p>
+<h3>宏基因组基因定量</h3><p><a href="https://metagenomics-workshop.readthedocs.io/en/latest/annotation/quantification.html" rel="noopener" target="_blank">SciLifeLab Metagenomics Workshop：Mapping reads and quantifying genes</a>，说明读段比对、基因长度和样本测序量对丰度估计的影响。</p>
+<p>这些材料解释通用方法。具体项目仍应核对自己的分析流程、版本和参数。</p></article></template></body>
+</html>

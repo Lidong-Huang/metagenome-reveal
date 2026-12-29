@@ -1,0 +1,9 @@
+Noto Sans SC and Noto Serif SC (Google Noto fonts)
+
+These fonts are licensed under the SIL Open Font License, Version 1.1.
+The full license text and upstream notices are available at:
+https://openfontlicense.org/open-font-license-official-text/
+https://github.com/notofonts/noto-cjk
+
+The fonts are bundled unmodified (NotoSansSC-VF.ttf and NotoSerifSC-VF.ttf)
+from the local Windows font installation so the presentation can be played offline.

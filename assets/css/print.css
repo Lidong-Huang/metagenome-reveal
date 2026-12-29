@@ -1,0 +1,176 @@
+/* Print / PDF export overrides. The on-screen deck is the source of truth. */
+@page {
+  size: 1600px 900px;
+  margin: 0;
+}
+
+html.reveal-print,
+html.reveal-print body {
+  width: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  background: #0c252b !important;
+}
+
+html.reveal-print * {
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+html.reveal-print .deck-toolbar,
+html.reveal-print .deck-menu,
+html.reveal-print .reveal .controls,
+html.reveal-print .reveal .progress {
+  display: none !important;
+}
+
+html.reveal-print .reveal .slides {
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.reveal-print .reveal .slides .pdf-page {
+  position: relative !important;
+  width: 1600px !important;
+  height: 900px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: var(--paper) !important;
+  page-break-after: always;
+  break-after: page;
+}
+
+html.reveal-print .reveal .slides .pdf-page:last-of-type {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+html.reveal-print .reveal .slides .pdf-page > section {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  display: block !important;
+  width: 1600px !important;
+  height: 900px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 54px 88px 72px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  counter-increment: deck-slide;
+  isolation: isolate;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 92% 8%, var(--accent-soft, #d7ebe5) 0, transparent 26%),
+    radial-gradient(circle at 7% 96%, rgba(216, 208, 191, 0.48) 0, transparent 24%);
+  background-repeat: no-repeat;
+  line-height: 1.48;
+  text-align: left;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+html.reveal-print .reveal .slides .pdf-page > section::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 450px;
+  height: 380px;
+  pointer-events: none;
+  opacity: 0.36;
+  background-image: radial-gradient(var(--line-strong) 1.4px, transparent 1.4px);
+  background-size: 27px 27px;
+  -webkit-mask-image: linear-gradient(135deg, transparent 5%, #000 76%);
+  mask-image: linear-gradient(135deg, transparent 5%, #000 76%);
+}
+
+html.reveal-print .reveal .slides .pdf-page > section.cover,
+html.reveal-print .reveal .slides .pdf-page > section.closing {
+  padding: 0 !important;
+  color: #f6f1e6;
+  background-color: #0b252b;
+  background-image:
+    radial-gradient(circle at 79% 38%, rgba(47, 150, 136, 0.38) 0, transparent 25%),
+    radial-gradient(circle at 91% 85%, rgba(217, 94, 70, 0.22) 0, transparent 28%),
+    linear-gradient(132deg, #092127 0%, #0c2a30 49%, #103a42 100%);
+}
+
+html.reveal-print .reveal .slides .pdf-page > section.closing {
+  background-image:
+    radial-gradient(circle at 84% 17%, rgba(53, 155, 141, 0.35) 0, transparent 26%),
+    radial-gradient(circle at 8% 86%, rgba(218, 100, 79, 0.2) 0, transparent 28%),
+    linear-gradient(138deg, #092027 0%, #0d2b31 50%, #123a42 100%);
+}
+
+html.reveal-print .reveal .slides .pdf-page > section.cover::before,
+html.reveal-print .reveal .slides .pdf-page > section.closing::before {
+  top: 0;
+  right: 0;
+  width: 760px;
+  height: 860px;
+  opacity: 0.22;
+  background-image: radial-gradient(rgba(198, 239, 221, 0.72) 1.5px, transparent 1.5px);
+  background-size: 31px 31px;
+  -webkit-mask-image: radial-gradient(circle at 61% 49%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(circle at 61% 49%, #000 0%, transparent 72%);
+}
+
+html.reveal-print .reveal .slides .pdf-page > section.closing::before {
+  -webkit-mask-image: radial-gradient(circle at 70% 35%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(circle at 70% 35%, #000 0%, transparent 72%);
+}
+
+html.reveal-print .reveal .slides .pdf-page > section.compact .slide-head h2 {
+  font-size: 50px;
+}
+
+html.reveal-print .reveal .slides aside.notes,
+html.reveal-print .reveal .slides .notes {
+  display: none !important;
+}
+
+html.reveal-print .reveal .slides .pdf-page > section > * {
+  position: relative;
+  z-index: 2;
+}
+
+html.reveal-print .reveal .slides .pdf-page > section > .folio,
+html.reveal-print .reveal .slides .pdf-page > section > .source-ref,
+html.reveal-print .reveal .slides .pdf-page > section > .cover-meta {
+  position: absolute;
+  z-index: 3;
+}
+
+html.reveal-print .reveal .slides .pdf-page > section > .pnode,
+html.reveal-print .reveal .slides .pdf-page > section > .branch-card {
+  position: absolute;
+  z-index: 4;
+}
+
+html.reveal-print .reveal .slides .pdf-page > section > .slide-head {
+  position: relative;
+}
+
+html.reveal-print a {
+  text-decoration: none !important;
+}
+
+html.reveal-print .reveal .slides .pdf-page > section.cover .folio,
+html.reveal-print .reveal .slides .pdf-page > section .cover .folio {
+  display: none !important;
+}
+
+@media print {
+  html.reveal-print .reveal .slides .pdf-page {
+    break-after: page;
+  }
+}

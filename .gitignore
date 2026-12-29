@@ -1,0 +1,13 @@
+# 本地旧版文件和未使用的报告图
+/*.pdf
+/*.pptx
+/*.zip
+/使用说明.md
+/assets/report/fig-45.png
+/assets/report/fig-46.png
+/assets/report/fig-47.png
+
+# 本地临时文件
+*.log
+Thumbs.db
+.DS_Store
