@@ -130,7 +130,7 @@ function gene(a){
  const x=part(a,2),r=x.map((row,i)=>row.map(c=>c*1000/nz(a[i][1]))),t=transpose(r).map(v=>rate(v).map(p=>p*1e6));
  return {x,r,t,table:tab("TPM",["基因",...samples],transpose(t).map((v,i)=>[a[i][0],...v.map(y=>f(y,1))]))};
 }
-lab("s04-data","tpm","六个基因怎样换算成 TPM？","genes","从读段表中取出 A1 这一列。要知道 g2 占多大比例，需要把它的长度校正值和同列六个基因的校正值之和相比。",a=>{
+lab("s04-data","tpm","将六个基因的读段数换算为 TPM","genes","从读段表中取出 A1 这一列。要知道 g2 占多大比例，需要把它的长度校正值和同列六个基因的校正值之和相比。",a=>{
  const {x,r,t,table}=gene(a),v=col(r,0),k=1;
  return view([
  ["先看 A1 的 g2","RPK = 读段数 / (长度 bp / 1000)",x[k][0]+" / ("+a[k][1]+" / 1000) = "+f(r[k][0])+"。每个基因按自己的长度换算。"],
@@ -149,24 +149,41 @@ lab("s17a-correlation-formula","pearson","用相同的基因对齐两份样本",
 });
 
 // 04 • Within-sample diversity and between-sample distances
-const ent=p=>-sum(p.map(x=>x>0?x*Math.log(x):0));
-
+// All three indices use the same simulated species counts, separately from the genus percentages.
+const alphaMetrics=[
+ {name:"Shannon H′",symbol:"H′",hint:"H′ 综合反映物种丰富度与均匀度。",digits:3,
+  value:c=>-sum(rate(c).map(p=>p>0?p*Math.log(p):0))},
+ {name:"Simpson D",symbol:"D",hint:"D 越大，丰度越集中在少数优势物种上。",digits:4,
+  value:c=>ss(rate(c))},
+ {name:"Chao1",symbol:"Chao1",hint:"Chao1 用稀有物种的计数估计物种总数。",digits:3,
+  value:c=>{
+   const S=count(c,n=>n>0),f1=count(c,n=>n===1),f2=count(c,n=>n===2);
+   return S+f1*(f1-1)/(2*(f2+1));
+  }}
+];
+let alphaMetric=alphaMetrics[0];
+const alphaP=p=>p<.00001?"< 0.00001":"= "+p.toFixed(5);
 // Two independent groups, n = 3 each. For F(1,4), the survival function
 // follows directly from I_(F/(F+4))(1/2,2), factored to avoid cancellation.
-function anova(x){
- const v=x.map(ent),m=[mean(v.slice(0,3)),mean(v.slice(3))],u=mean(v);
+function anova(rows){
+ const {name,value}=alphaMetric;
+ const v=transpose(part(rows)).map((c,i)=>{
+  check(sum(c)>0,samples[i]+" 的计数全为零，无法比较。请检查该列。");
+  return value(c);
+ });
+ const m=[mean(v.slice(0,3)),mean(v.slice(3))],u=mean(v);
  const B=3*sum(m.map(x=>sq(x-u))),e=v.map((z,i)=>sq(z-m[i<3?0:1])),W=sum(e);
- check(W>1e-14,"组内 Shannon 指数没有波动，普通 F 的分母为零。请恢复至少一组内的变化。");
+ check(W>1e-14,name+" 在两组内均无波动，无法计算普通 F 值。");
  const F=4*B/W,h=Math.sqrt(F/(F+4)),p=sq(1-h)*(1+h/2);
- return {v,m,u,B,W,F,p,raw:tab("逐样本 H′",["样本","组别","Shannon H′","组均值","组内残差²"],v.map((z,i)=>[samples[i],samples[i][0],f(z,5),f(m[+(i>=3)],5),f(e[i],7)])),table:tab("方差分析",["来源","平方和","自由度","均方","F","p"],[["组间",f(B,7),1,f(B,7),f(F,5),f(p,5)],["组内",f(W,7),4,f(W/4,7),"—","—"],["总计",f(W+B,7),5,"—","—","—"]])};
+ return {v,m,u,B,W,F,p,raw:tab("样本指标",["样本","组别",name,"组均值","组内残差²"],v.map((z,i)=>[samples[i],samples[i][0],f(z,5),f(m[+(i>=3)],5),f(e[i],7)])),table:tab("方差分析",["来源","平方和","自由度","均方","F","原始 p"],[["组间",f(B,7),1,f(B,7),f(F,5),p<.00001?"< 0.00001":p.toFixed(5)],["组内",f(W,7),4,f(W/4,7),"—","—"],["总计",f(W+B,7),5,"—","—","—"]])};
 }
-lab("calc-shannon","anova","用 ANOVA 比较 Shannon 指数","taxa","比较两组样本的平均 α 多样性。零假设是两个处理的总体平均 Shannon 指数相同，每份样本贡献一个 H′。",a=>{
- const x=ab(a),z=anova(x),{B,W,F,p}=z;
+lab("calc-shannon","anova","用 ANOVA 检验 α 多样性的差异","alphaCounts","选择一项 α 多样性指标",a=>{
+ const z=anova(a),{B,W,F,p}=z,{name,symbol}=alphaMetric;
  return view([
- ["以样本为单位求分组均值","组均值 = Σ组内 H′ / 3","A 组均值 "+f(z.m[0],5)+"，B 组均值 "+f(z.m[1],5)+"，总均值 "+f(z.u,5)+"。",1],
- ["把总波动拆成两部分","B = Σ n组(组均−总均)²　　W = Σ(H′−本组均值)²","组间平方和 B ≈ "+f(B,6)+"，组内平方和 W ≈ "+f(W,6)+"。对应自由度为 2−1 和 6−2。",2],
- ["均方相除，再查 F 分布右尾","F = (B / 1) / (W / 4)　　p = P(F₁,₄ ≥ F观测)","F ≈ "+f(F,4)+"，p ≈ "+f(p,5)+"。Excel 可用 F.DIST.RT(F值,1,4) 复核。",2,[0,4]]
- ],"在独立、组内正态及等方差假设下，按 0.05 水平，"+(p<.05?"有证据支持两组平均 H′ 不同。":"尚无充分证据认为两组平均 H′ 不同。")+"每组仅 3 份，主要用来练习计算。",[z.raw,z.table],bars(["A 均值","B 均值"],z.m,z.m.map(v=>f(v,4))));
+ ["按组计算 "+name+" 均值","组均值 = 组内 3 份样本的 "+symbol+" 之和 ÷ 3","A 组均值 "+f(z.m[0],5)+"，B 组均值 "+f(z.m[1],5)+"，总均值 "+f(z.u,5)+"。",1],
+ ["区分组间差异和组内波动","B = Σ n组(组均−总均)²　W = Σ("+symbol+"−组均)²","组间平方和 B ≈ "+f(B,6)+"，组内平方和 W ≈ "+f(W,6)+"。自由度分别为 2−1 和 6−2。",2],
+ ["用两个均方的比值检验均值差异","F = (B / 1) / (W / 4)　　p = P(F₁,₄ ≥ F观测)","F ≈ "+f(F,4)+"，原始 p "+alphaP(p)+"。Excel 可用 F.DIST.RT(F值,1,4) 复核。",2,[0,4]]
+ ],"按 0.05 水平单独检验 "+name+"，"+(p<.05?"两组均值差异显著。":"尚无充分证据表明两组均值不同。"),[z.raw,z.table],bars(["A 均值","B 均值"],z.m,z.m.map(v=>f(v,4))));
 });
 
 function axes(z,mode){
@@ -174,7 +191,7 @@ function axes(z,mode){
  return [tab("轴贡献",["轴","特征值","正值占比","A1 向量分量"],v.map((x,i)=>[i+1,f(x,6),x>1e-10?pct(z.eig[i].l/z.pos):"—",f(z.eig[i].v[0],4)])),
  tab("二维坐标",["样本","轴 1","轴 2"],z.xy.map((v,i)=>[samples[i],...v.map(x=>f(x,5))]))];
 }
-lab("s21-ordination","pca","PCA 如何找到变化最大的方向？","taxa","从样本的四个属比例出发，寻找样本间变异最大的方向。本例仅对列做中心化，未除以各列标准差。",a=>{
+lab("s21-ordination","pca","用 PCA 寻找方差最大的方向","taxa","从样本的四个属比例出发，寻找样本间变异最大的方向。本例仅对列做中心化，未除以各列标准差。",a=>{
  const x=ab(a),z=pca(x),l=z.eig[0].l/5,s=z.pos/5;
  return view([
  ["每列减去自己的均值","Xᶜᵢⱼ = pᵢⱼ − p̄ⱼ","把每份样本排成一行。A1 的甲属为 "+f(x[0][0],4)+"，减去列均值 "+f(mean(col(x,0)),4)+" 后为 "+f(z.mat[0][0],4)+"。",1],
@@ -182,7 +199,7 @@ lab("s21-ordination","pca","PCA 如何找到变化最大的方向？","taxa","�
  ["把每个样本投影到该方向","得分 = Xᶜ v₁　　解释率 = λ₁ / Σλ","A1 的第一轴得分为 "+f(z.xy[0][0],4)+"。第一轴解释 "+pct(l/s)+" 的样本变异。",3]
  ],"横轴和纵轴是前两个主成分。A、B 组只用于给点着色，求轴时没有使用分组信息。轴的正负方向可以整体翻转。",[tab("中心化",["样本",...col(a,0)],z.mat.map((row,i)=>[samples[i],...row.map(v=>f(v,4))])),...axes(z,false)],scatter(z.xy));
 });
-lab("s21-ordination","pcoa","PCoA 的坐标和轴百分比如何得到？","taxa","把六份样本的 Bray–Curtis 距离矩阵变成点坐标，观察二维图保留了多少距离信息。这里用正特征值之和作分母。",a=>{
+lab("s21-ordination","pcoa","计算 PCoA 坐标与各轴解释率","taxa","把六份样本的 Bray–Curtis 距离矩阵变成点坐标，观察二维图保留了多少距离信息。这里用正特征值之和作分母。",a=>{
  const x=ab(a),d=distances(x),z=pca(d,true),e=z.eig[0],neg=count(z.eig,u=>u.l< -1e-10);
  return view([
  ["先对距离的平方做双中心化","Bᵢⱼ = −½ (D²ᵢⱼ − 行均 − 列均 + 总均)","均值都取自逐格平方后的矩阵。A1 与 B1 的 D 为 "+f(d[0][3],4)+"，对应 B 为 "+f(z.B[0][3],5)+"。",2,[0,4]],
@@ -216,7 +233,7 @@ function permTable(z){
 function pairTable(z,labels){
  return tab("样本对",["两份样本","关系","距离","距离秩","距离²"],z.ij.map(([i,j],k)=>[labels[i]+"–"+labels[j],labels[i][0]===labels[j][0]?"组内":"组间",f(z.ds[k],4),f(z.r[k],3),f(sq(z.ds[k]),5)]).sort((a,b)=>a[3]-b[3]));
 }
-lab("s22-anova","anosim","ANOSIM 怎样判断组间分离？","taxa","检验 A、B 两组之间的差异是否普遍大于各自内部的差异。每列是一份独立重复，保留组内变异。",a=>{
+lab("s22-anova","anosim","用 ANOSIM 检验组间分离程度","taxa","检验 A、B 两组之间的差异是否普遍大于各自内部的差异。每列是一份独立重复，保留组内变异。",a=>{
  const z=groupStats(ab(a));
  return view([
  ["对 15 个距离统一排名","组内对数 = 2 × C(3,2) = 6　　组间对数 = 3² = 9","组内平均秩为 "+f(z.w,3)+"，组间平均秩为 "+f(z.b,3)+"。并列距离取平均名次。",1],
@@ -224,7 +241,7 @@ lab("s22-anova","anosim","ANOSIM 怎样判断组间分离？","taxa","检验 A�
  ["保留每组 3 份重新分配","右尾 p = #{R* ≥ R} / 20","从 6 份中指定 3 份为 A 有 20 种方案。"+z.k+" 种达到或超过观察值，p = "+f(z.k/20,3)+"。",2]
  ],"本例允许独立样本之间交换组标签。配对或区组设计需要限制置换。组内离散程度不同也可能影响 R。",[pairTable(z,samples),permTable(z)]);
 });
-lab("s22-anova","permanova","PERMANOVA 如何评估分组的作用？","taxa","用同一张距离矩阵估计分组能解释的变异比例，并检验观察到的伪 F 是否超过随机分组的水平。",a=>{
+lab("s22-anova","permanova","用 PERMANOVA 评估分组解释的变异","taxa","用同一张距离矩阵估计分组能解释的变异比例，并检验观察到的伪 F 是否超过随机分组的水平。",a=>{
  const z=groupStats(ab(a)),{T,W,B,F}=z;
  check(T>1e-12&&W>1e-12,"总变异或组内变异为零，当前例子的伪 F 无法按有限值展示。");
  return view([
@@ -235,7 +252,7 @@ lab("s22-anova","permanova","PERMANOVA 如何评估分组的作用？","taxa","�
 });
 
 
-lab("s25c-lefse-steps","kw","LEfSe 第一步怎样比较组间秩？","lefse","先对每个候选属单独做 Kruskal–Wallis 检验。H 衡量各组平均秩偏离总体平均秩的程度。",a=>{
+lab("s25c-lefse-steps","kw","用 Kruskal–Wallis 检验筛选差异特征","lefse","先对每个候选属单独做 Kruskal–Wallis 检验。H 衡量各组平均秩偏离总体平均秩的程度。",a=>{
  function kw(r){
   const x=r.slice(1),z=ucalc(x),R=sum(z.r.slice(0,3)),S=21-R,groups=[...new Set(z.r)].map(v=>count(z.r,y=>y===v)),C=1-sum(groups.map(n=>n**3-n))/210;
   const H0=12/42*(R*R/3+S*S/3)-21;
@@ -248,7 +265,7 @@ lab("s25c-lefse-steps","kw","LEfSe 第一步怎样比较组间秩？","lefse","�
  ["相同数值的个数记为 t","C = 1 − Σ(t³−t)/(N³−N)　　H = H₀/C","C ≈ "+f(C,5)+"，H ≈ "+f(H,4)+"。本例两组等大，枚举 H* ≥ H 得 p = "+z.k+"/20 = "+z.p+"。"]
  ],"此处用精确枚举解释小样本。常用软件还会用自由度为组数减一的 χ² 近似。H、p 和后面的 LDA 分数各有不同含义。",[tab("秩与 H",["特征","A 秩和","B 秩和","并列因子","H","精确 p"],a.map(r=>{const w=kw(r);return [r[0],w.R,w.S,f(w.C,4),f(w.H,4),w.C>0?w.z.p:"无定义"];}))]);
 });
-lab("s25c-lefse-steps","subclass","差异方向在两个子组中一致吗？","subclass","假设 A、B 为处理，每个处理又在两个地点取样。把 A 的每个子组分别与 B 的每个子组比较。",a=>{
+lab("s25c-lefse-steps","subclass","比较各子组的差异方向","subclass","假设 A、B 为处理，每个处理又在两个地点取样。把 A 的每个子组分别与 B 的每个子组比较。",a=>{
  const m=a.flatMap(r=>a.map(s=>{const x=r.slice(1,3),y=s.slice(3),u=ucalc(x.concat(y)),d=mean(x)-mean(y);return [r[0],s[0],f(d),u.u,f(u.p,4),Math.sign(d)];}));
  return view([
  ["先看每个子组的典型值","两份重复的中位数 = (x₁ + x₂) / 2","地点 1 中 A 的中位数为 "+f(mean(a[0].slice(1,3)))+"，B 为 "+f(mean(a[0].slice(3)))+"。每个数是属 X 的百分比。"],
@@ -287,7 +304,7 @@ lab("s25c-lefse-steps","lda","LDA 的原理","lefse","用属 X、Y 的相对丰�
 
 // 06 • Linking taxa, functional categories and sample measurements
 const flow=(a,t,k,j)=>sum(a.filter(r=>(!t||r[1]===t)&&(!k||r[2]===k)).map(r=>r[j]));
-lab("s31-circos-contribution","circos","Circos 的一条连接带有多宽？","link","每个基因只出现一行，S1 和 S2 为各基因的相对丰度值，单位相同。把类群和功能同时固定，再相加得到连接权重。",a=>{
+lab("s31-circos-contribution","circos","用基因丰度估计类群对功能的贡献","link","每个基因只出现一行，S1 和 S2 为各基因的相对丰度值，单位相同。把类群和功能同时固定，再相加得到连接权重。",a=>{
  const x=flow(a,"甲属","GH",3),u=nz(flow(a,"甲属",null,3)),v=nz(flow(a,null,"GH",3)),n=sum(col(a,3));
  const m=["甲属","乙属","丙属"].map(t=>[t,...["GH","GT","CE",null].map(k=>f(flow(a,t,k,3)))]);
  return view([
@@ -296,7 +313,7 @@ lab("s31-circos-contribution","circos","Circos 的一条连接带有多宽？","
  ["从功能端看","甲属对 GH 的贡献 = W甲,GH / Σₜ Wₜ,GH","GH 总量 "+f(v)+"，其中甲属占 "+pct(x/v)+"。在全部连接中，这条带占 "+pct(x/n)+"。",1,[0,1]]
  ],"同一条连接带有同一个权重。问甲属主要携带什么功能就看行合计，问 GH 主要来自哪些属就看列合计。",[tab("S1 交叉表",["类群","GH","GT","CE","行合计"],[...m,["列合计",...["GH","GT","CE",null].map(k=>f(flow(a,null,k,3)))]])]);
 });
-lab("s33-network","network","六次相关检验留下几条网络边？","net","在 6 份独立样本中，两两比较 4 个属的丰度变化。每对只检验一次，再根据相关强度与校正 p 值筛选。",a=>{
+lab("s33-network","network","用相关检验筛选微生物网络连线","net","在 6 份独立样本中，两两比较 4 个属的丰度变化。对 6 个 p 值做 BH 校正，保留 |ρ| ≥ 0.5 且校正后 p &lt; 0.05 的连线。",a=>{
  const x=part(a),idx=pairs(a),stats=idx.map(([i,j])=>exact(x[i],x[j]));
  check(transpose(x).every(r=>sum(r)<=100.000001),"每列所列属的百分比之和须不超过 100%。");
  check(stats.every(z=>Number.isFinite(z[0])),"某个属的丰度恒定，无法计算秩相关。");
@@ -312,7 +329,7 @@ lab("s33-network","network","六次相关检验留下几条网络边？","net","
 
 // Worksheet controls. Data with matching keys share a single in-memory copy.
 const letter=i=>String.fromCharCode(65+i),addr=(i,j)=>letter(j)+(i+2);
-const labels={genes:"基因读段数",taxa:"类群丰度",link:"联合丰度",qc:"双端原表",asm:"组装原表",net:"属丰度",phred:"质量值",lefse:"模拟丰度（%）"};
+const labels={alphaCounts:"物种计数",genes:"基因读段数",taxa:"类群丰度",link:"联合丰度",qc:"双端原表",asm:"组装原表",net:"属丰度",phred:"质量值",lefse:"模拟丰度（%）"};
 // Each step points to a tab number and the relevant spreadsheet address.
 const positions={
  phred:["0C2","1D4","1E9"],
@@ -525,18 +542,18 @@ function setupMethods(){
  const table=(head,rows)=>'<table class="method-data"><thead><tr>'+head.map(t=>'<th>'+t+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
  const cases={
   anova:{
-   lead:"对照组 A 和处理组 B 各有 3 份独立样本。两组的 Shannon 指数均值有差异吗？",
-   title:"一个样本，一个 Shannon 指数",
-   use:"单因素方差分析（ANOVA）比较各组的平均水平。每份样本提供一个数值，例如反映样本内多样性的 Shannon 指数。",
-   limit:"普通 ANOVA 要求样本独立、残差近似正态、各组方差相近。每组仅三份时，这些条件很难充分核实。",
-   takeaway:"两组的平均 Shannon 指数即使相近，优势类群也可能不同。接下来用 β 多样性比较样本间的群落组成。",
-   next:["s20b-beta","什么是 β 多样性？"],
-   example:x=>{
-    const {m,v,F,p}=anova(x);
-    const values=[0,1].map(i=>[i?"B 处理":"A 对照",...v.slice(3*i,3*i+3).map(y=>f(y,3)),f(m[i],3)]);
+   title:"两组的指标均值比较",
+   use:"对照组 A 和处理组 B 各有 3 份独立样本。每份样本得到一个指标值。单因素方差分析（ANOVA）检验两组该指标的总体均值是否相等。",
+   limit:"普通 ANOVA 要求样本独立、残差近似正态、各组方差相近。每组只有 3 份样本，这些条件很难充分核实。",
+   takeaway:"同一批样本的不同指标可能得出不同结论。若同时检验多项指标，需要考虑多重比较校正。",
+   next:["s24-metastats-boxplot","单个类群的丰度差异"],
+   example:rows=>{
+    const {m,v,F,p}=anova(rows),{name,digits}=alphaMetric;
+    const values=[0,1].map(i=>[i?"B 处理":"A 对照",...v.slice(3*i,3*i+3).map(y=>y.toFixed(digits)),m[i].toFixed(digits)]);
+    const result=p<.05?"B 组的 "+name+" 均值显著"+(m[1]>m[0]?"高于":"低于")+" A 组。":"尚无充分证据表明两组的 "+name+" 均值不同。";
     return table(["组别","重复 1","重复 2","重复 3","均值"],values)+
-     '<p>每行代表一组。判断两组均值的差异是否显著，还要看同组 3 份样本之间的波动。</p>'+
-     '<strong>F = '+f(F,3)+'　p = '+f(p,4)+'</strong><p>'+(p<.05?'在假设成立时，有证据支持两组平均 Shannon 指数不同。':'按 0.05 的显著性水平，尚无充分证据表明两组平均 Shannon 指数不同。')+'</p>';
+     '<p>F = 组间均方 ÷ 组内均方。组内波动相同，均值相差越大，F 越大。</p>'+
+     '<strong>F = '+f(F,3)+'　原始 p '+esc(alphaP(p))+'</strong><p>按 0.05 水平单独检验，'+result+'</p>';
    }
   },
   anosim:{
@@ -545,7 +562,7 @@ function setupMethods(){
    use:"相似性分析（ANOSIM）适合比较一个因素划分的各组。把距离从小到大排序，名次叫作秩。组间平均秩比组内高得越多，R 就越大。",
    limit:"若某一组内部特别分散，也可能影响 R。这个检验无法告诉我们处理解释了多少变异。",
    takeaway:"R 描述分离程度，p 衡量统计证据。每组仅三份样本时，即使分离明显，统计证据也可能不足。",
-   next:["calc-permanova","分组能解释多少？"],
+   next:["calc-permanova","分组解释的变异"],
    example:x=>{
     const z=groupStats(x),p=z.k/20;
     return table(["样本对","举例","对数","平均秩"],[["组内","A1 与 A2",6,f(z.w,2)],["组间","A1 与 B1",9,f(z.b,2)]])+
@@ -559,7 +576,7 @@ function setupMethods(){
    use:"置换多元方差分析（PERMANOVA）适合估计分组能解释多少群落变异。设计允许时，还能同时纳入地点、处理等多个因素。",
    limit:"R² 表示解释比例。伪 F 比较组间与组内的变异，置换 p 值衡量证据。若两组内部的分散程度差别很大，解读分组效应要格外谨慎。",
    takeaway:"配对或区组设计需要限制置换。要进一步找出哪些类群存在差异，还需逐个比较。",
-   next:["s20-tax-heatmap","查看聚类热图"],
+   next:["s21a-phylogeny","系统发育树与亲缘关系"],
    example:x=>{
     const z=groupStats(x),r=z.B/z.T;
     check(z.T>1e-12&&z.W>1e-12,"总变异或组内变异为零，请调整数据。");
@@ -577,12 +594,35 @@ function setupMethods(){
   forward.dataset.jump=t.next[0];forward.textContent=t.next[1];forward.title=t.next[1];
   $('.folio [data-reading]',s).dataset.reading=alpha?"alpha-anova":"tests";
   if(id==="anosim")forward.insertAdjacentHTML("beforebegin",'<button type="button" data-reading="anosim-report">原报告箱线图</button>');
-  panel.innerHTML=`<p class="fig-lead">${t.lead}</p><div class="method-body"><div class="method-text"><h3>什么时候用？</h3><p>${t.use}</p><h3>${id==="permanova"?"怎样读结果？":"使用时要注意什么？"}</h3><p>${t.limit}</p></div><div class="method-example"><div class="method-label">模拟数据　/　每组三份独立样本</div><h3>${t.title}</h3><div class="method-values"></div></div></div><div class="fig-take"><b>${id==="anova"?"能说明什么？":id==="anosim"?"R 和 p 看什么？":"从群落到类群"}</b><span>${t.takeaway}</span></div>`;
+  panel.innerHTML=`${alpha?"":'<p class="fig-lead">'+t.lead+'</p>'}<div class="method-body"><div class="method-text"><h3>${alpha?"一次检验一个指标":"检验目的与原理"}</h3><p>${t.use}</p><h3>${id==="permanova"?"结果解读":"适用条件与限制"}</h3><p>${t.limit}</p></div><div class="method-example"><div class="method-label">模拟数据　/　每组三份独立样本</div><h3>${t.title}</h3><div class="method-values"></div></div></div><div class="fig-take"><b>${id==="anova"?"多项指标":id==="anosim"?"R 与 p 的含义":"从群落到类群"}</b><span>${t.takeaway}</span></div>`;
   o.renderFigure=()=>{
    const values=$(".method-values",panel);
-   try{values.innerHTML=t.example(ab(data.taxa.slice(1)));}
+   if(alpha)$(".method-example h3",panel).textContent=alphaMetric.name+" 的组间比较";
+   try{values.innerHTML=t.example(alpha?inputOf(o).rows:ab(inputOf(o).rows));}
    catch(e){if(!(e instanceof RangeError))throw e;values.textContent=e.message+" 可展开演算表还原数据。";}
   };
+  if(alpha){
+   const choices=$(".wb-goal",s);
+   panel.before(choices);
+   choices.className="alpha-select";
+   choices.setAttribute("role","group");
+   choices.setAttribute("aria-label","选择一项 α 多样性指标");
+   choices.innerHTML=alphaMetrics.map((metric,i)=>'<button type="button" data-alpha="'+i+'" aria-pressed="'+(metric===alphaMetric)+'">'+metric.name+'</button>').join("")+'<span aria-live="polite">'+alphaMetric.hint+'</span>';
+   $(".method-values",panel).setAttribute("aria-live","polite");
+   choices.addEventListener("click",e=>{
+    const button=e.target.closest("[data-alpha]");
+    if(!button||Reveal.isOverview())return;
+    const metric=alphaMetrics[Number(button.dataset.alpha)];
+    if(metric===alphaMetric)return;
+    alphaMetric=metric;
+    choices.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+    $("span",choices).textContent=metric.hint;
+    const step=o.step;
+    calculate(o);
+    if(o.result&&step>=0)highlight(o,step);
+    o.renderFigure();
+   });
+  }
   o.renderFigure();
  }
 }
