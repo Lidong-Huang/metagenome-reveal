@@ -170,25 +170,18 @@
 #calc-functiontest .intro{margin:22px 0 30px;}
 .test-guide,.method-data{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;}
 .test-guide{border-top:3px solid var(--accent);table-layout:fixed;}
-.test-guide :is(td,th){box-sizing:border-box;}
-.test-guide :is(th,td){font-size:25px;line-height:1.45;text-align:left;vertical-align:middle;padding:17px 18px;border-bottom:1px solid var(--line-strong);}
-.test-guide th{color:var(--accent-deep);background:var(--accent-soft);font-weight:700;}
-.test-guide :is(th,td):first-child{width:33%;}
-.test-guide :is(th,td):nth-child(2){width:26%;}
-.test-guide :is(th,td):nth-child(3){width:19%;}
-.test-guide td:first-child{font-weight:600;}
+.test-guide :is(th,td){box-sizing:border-box;padding:13px 18px;border-bottom:1px solid var(--line-strong);font-size:25px;line-height:1.43;text-align:left;vertical-align:middle;}
+.test-guide thead th{color:var(--accent-deep);background:var(--accent-soft);font-weight:700;}
+.test-guide thead th:first-child{width:16%;}
+.test-guide td{text-wrap:balance;}
+.test-guide tbody th,.test-guide td strong{font-weight:700;color:var(--accent-deep);}
+.test-guide thead span{font-size:22px;margin-left:8px;font-weight:550;}
 .test-guide button{background:transparent;color:var(--accent-deep);font:720 26px/1.4 var(--sans);padding:0;border:0;border-bottom:1px solid var(--accent);cursor:pointer;}
-.test-guide button:hover{background:var(--accent-soft);}
+.test-guide button:hover{background:var(--card);}
 .reveal #s22-anova .intro{margin:16px 0 22px;font-size:27px;}
 #s22-anova .intro strong{color:var(--accent-deep);}
-#s22-anova .test-guide :is(th,td){padding:13px 18px;}
 .test-warning{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:25px;}
 .reveal #s22-anova .test-warning p{font-size:24px;line-height:1.42;margin-top:8px;}
-@media screen and (max-aspect-ratio:4/5){
- .reveal #s22-anova .intro{font-size:26px;}
- .test-warning{grid-template-columns:1fr;gap:18px;}
- #s22-anova .test-guide tr :is(th,td):nth-child(n){padding:0;}
-}
 .test-warning h3,.method-body h3,.func-compare h3{color:var(--accent-deep);font:730 30px/1.32 var(--serif);}
 .reveal :is(.test-warning,.method-body,.func-compare) p{color:var(--ink-2);margin:10px 0 0;font-size:26px;line-height:1.48;}
 .method-body {display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:56px;min-height:457px;}
@@ -236,15 +229,13 @@
 .reveal .func-compare p{font-size:28px;line-height:1.6;margin:22px 0 0;}
 #calc-functiontest .fig-take{font-size:25px;line-height:1.5;padding:22px 24px;}
 @media screen and (max-aspect-ratio:4/5){
- .test-guide,.test-guide tbody{display:block;}
- .test-guide thead{display:none;}
- .test-guide tr{display:grid;grid-template-columns:215px 1fr;gap:8px 16px;padding:18px 0;border-bottom:1px solid var(--line-strong);}
- .test-guide tr :is(th,td):nth-child(n){width:auto;padding:0;border:0;font-size:23px;}
- .test-guide tr td:first-child{grid-column:1/-1;font-size:26px;}
- .test-guide tr td:nth-child(3){grid-area:2/1;}
- .test-guide tr td:nth-child(4){grid-column:2;}
- .test-guide td:nth-child(4)::before{content:"主要结果　";font-weight:680;color:var(--accent-deep);}
- .test-guide td:nth-child(2) br,.test-guide td:nth-child(4) br{display:block;}
+ .reveal #s22-anova .intro{font-size:26px;}
+ .test-warning{grid-template-columns:1fr;gap:18px;}
+ .test-guide :is(th,td){font-size:22px;padding:13px 9px;line-height:1.4;}
+ .test-guide thead th:first-child{width:17%;}
+ .test-guide thead span{display:block;margin:4px 0 0;font-size:21px;}
+ .test-guide button{font-size:24px;}
+ #s22-anova .folio button{font-size:20px;}
  .method-body,.lda-lesson .method-body,.func-compare{grid-template-columns:1fr;gap:24px;min-height:0;}
  .reveal .method-slide .fig-lead{font-size:25px;margin:20px 0 22px;}
  .reveal .method-body .method-text>p{font-size:24px;line-height:1.42;}

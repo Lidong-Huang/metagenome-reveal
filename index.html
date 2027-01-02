@@ -388,7 +388,7 @@
 <table class="numbers"><thead><tr><th>模拟样本</th><th>甲属</th><th>乙属</th><th>检出属数</th><th>Shannon H′</th></tr></thead><tbody><tr><td>A1</td><td>80%</td><td>20%</td><td>2</td><td>0.5004</td></tr><tr><td>B1</td><td>20%</td><td>80%</td><td>2</td><td>0.5004</td></tr></tbody></table>
 <dl class="facts"><div><dt>α 多样性（Alpha）</dt><dd>逐样本看内部的丰富度和均匀度。两份样本的比例只是交换了位置，所以 Shannon 指数相同。</dd></div>
 <div><dt>β 多样性（Beta）</dt><dd>对齐类群名称再比较样本。甲、乙两属各相差 60 个百分点，两份样本的 Bray–Curtis 距离为 0.60。</dd></div></dl>
-<footer class="folio"><span class="folio-num"></span><button data-jump="calc-shannon">α 多样性指数</button><button data-jump="s20b-beta">β 多样性简介</button><button data-jump="s22-anova">三种检验怎么选</button></footer>
+<footer class="folio"><span class="folio-num"></span><button data-jump="calc-shannon">α 多样性指数</button><button data-jump="s20b-beta">β 多样性简介</button><button data-jump="s22-anova">β 多样性检验</button></footer>
 </section>
 <section aria-label="三个常用的 α 多样性指数" class="theme-tax lesson-slide" data-nav="α 多样性 · Shannon、Simpson 和 Chao1" data-part="04 · 群落组成与差异" id="calc-shannon">
 <header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>三个 <em>α 多样性指数</em>分别反映什么？</h2></header>
@@ -401,7 +401,7 @@
 <tr><th scope="row">Chao1<small>偏差校正型</small></th><td><span class="chao-equation">Ŝ = S + <span class="chao-fraction"><span>F₁(F₁ − 1)</span><span>2(F₂ + 1)</span></span></span></td><td><strong>从稀有物种估计总物种数</strong><p>利用只观察到一次或两次的物种，估计还可能漏掉多少种。Chao1 越高，估计的物种总数越多。</p></td></tr>
 </tbody></table>
 <div class="fig-take"><b>读懂 Chao1</b><span>S 是已检出的物种数。F₁、F₂ 分别是只观察到一次、两次的物种数。需要原始计数，不能从丰度百分比直接推算。</span></div>
-<footer class="folio"><span class="folio-num"></span><button data-reading="methods">方法参考</button><button data-jump="s20b-beta">什么是 β 多样性？</button></footer>
+<footer class="folio"><span class="folio-num"></span><button data-reading="methods">方法参考</button><button data-jump="calc-anova">用 ANOVA 比较 Shannon 指数</button></footer>
 </section>
 <section aria-label="什么是 β 多样性？" class="theme-tax lesson-slide" data-nav="什么是 β 多样性？常见距离与 BC 距离" data-part="04 · 群落组成与差异" id="s20b-beta">
 <header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>什么是 <em>β 多样性</em>？</h2></header>
@@ -472,21 +472,22 @@
 <p class="intro">NMDS 从样本间距离出发，把许多维度的关系压到二维或三维，尽量保留“谁更像谁”的排序。</p><div class="lesson-grid"><article class="lesson-card"><h3>先有距离，再摆点</h3><p>先按各样本的类群丰度计算 Bray–Curtis 等距离。NMDS 反复调整点的位置，让原来较近的样本在图上也倾向较近，原来较远的样本倾向较远。</p></article><article class="lesson-card"><h3>保留的是顺序</h3><p>NMDS 主要保留距离的大小次序，不要求图上距离与原始 Bray–Curtis 数值成固定比例。横轴、纵轴本身通常没有“某种菌增加”的直接单位。</p></article><article class="lesson-card"><h3>Stress 衡量图上的失真</h3><div class="lesson-formula">Stress-1 ≈ √[Σ(d<sub>ij</sub>−δ<sub>ij</sub>)² ÷ Σd<sub>ij</sub>²]</div><p>d 是图上的点间距离，δ 是与原始不相似度次序相匹配的拟合值。Stress 越低，二维图对这些次序的失真通常越小。</p></article><article class="lesson-card"><h3>Stress 数值小例子</h3><p>按原始距离从小到大排列，图上距离为 1、3、2。后两项次序颠倒，取平均得到拟合值 1、2.5、2.5。</p><div class="lesson-formula">Stress = √[(0²+0.5²+0.5²) ÷ (1²+3²+2²)] ≈ 0.189</div><p>这只是代入公式的教学数值，不是原图 stress。数值越低表示图上距离次序与原始不相似度次序更吻合；没有一条脱离数据和维数的硬性分界线。</p></article></div>
 <footer class="folio"><span class="folio-num"></span><span class="ref">NMDS 与 stress 定义参考 vegan metaMDS 文档</span></footer>
 </section>
-<section aria-label="NMDS 和 PCoA 图该配哪种检验？" class="theme-tax lesson-slide" data-nav="NMDS 和 PCoA 的组间检验 · ANOVA、ANOSIM 与 PERMANOVA" data-part="04 · 群落组成与差异" id="s22-anova">
-<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>NMDS 和 PCoA 图该配<em>哪种检验？</em></h2></header>
-<p class="intro">两种图都可配合 <strong>ANOSIM 或 PERMANOVA</strong>。检验群落整体差异时，用作图前的完整距离矩阵和样本分组，不能只用图上的二维坐标。</p>
-<table class="test-guide" aria-label="按研究问题和数据选择统计方法">
-<thead><tr><th>研究问题</th><th>输入数据</th><th>适用方法</th><th>主要结果</th></tr></thead>
+<section aria-label="β 多样性的组间差异检验" class="theme-tax lesson-slide" data-nav="β 多样性的组间差异检验 · ANOSIM 与 PERMANOVA" data-part="04 · 群落组成与差异" id="s22-anova">
+<header class="slide-head"><div class="kicker">04 · 群落组成与差异</div><h2>β 多样性的<em>组间差异检验</em></h2></header>
+<p class="intro">PCoA 和 NMDS 都可以配合以下两种检验。检验时使用<strong>完整的样本距离矩阵和分组信息</strong>，根据研究问题选择方法。</p>
+<table class="test-guide" aria-label="ANOSIM 与 PERMANOVA 的适用范围和统计指标">
+<thead><tr><th scope="col">比较项目</th><th scope="col"><button data-jump="calc-anosim">ANOSIM</button> <span>相似性分析</span></th><th scope="col"><button data-jump="calc-permanova">PERMANOVA</button> <span>置换多元方差分析</span></th></tr></thead>
 <tbody>
-<tr><td>各组的平均 Shannon 指数有差异吗？</td><td>每个样本的 Shannon 指数和组别</td><td><button data-jump="calc-anova">ANOVA</button></td><td>组均值、F、p 值</td></tr>
-<tr><td>组间距离通常比组内距离大吗？</td><td>距离矩阵和组别<br>按距离大小排秩</td><td><button data-jump="calc-anosim">ANOSIM</button></td><td>分离程度 R<br>置换 p 值</td></tr>
-<tr><td>处理分组能解释多少群落组成变异？</td><td>距离矩阵和组别<br>可加入地点等因素</td><td><button data-jump="calc-permanova">PERMANOVA</button></td><td>解释比例 R²、伪 F<br>置换 p 值</td></tr>
+<tr><th scope="row">研究问题</th><td>组间距离通常比组内距离大吗？</td><td>处理分组能解释多少群落组成变异？</td></tr>
+<tr><th scope="row">计算依据</th><td>按距离排序，比较组间和组内的平均秩。</td><td>根据距离的平方，计算组间变异和组内变异。</td></tr>
+<tr><th scope="row">主要结果</th><td><strong>R</strong> 表示组间分离程度。<br>置换分组，用 R 求 p 值。</td><td><strong>R²</strong> 表示分组解释的变异比例。<br>置换分组，用伪 F 求 p 值。</td></tr>
+<tr><th scope="row">适用设计</th><td>通常比较一个分组因素，如施肥处理。</td><td>可同时分析施肥、地点等多个因素及其交互作用。</td></tr>
 </tbody></table>
 <div class="test-warning">
-<div><h3>图上分开，差异就显著吗？</h3><p>NMDS 的 stress 衡量图形失真，PCoA 的轴解释率表示该轴展示了多少变异。两者都不能代替检验的 p 值。</p></div>
-<div><h3>检验前先核对独立重复</h3><p>6 份独立样本可算出 15 个距离。多个距离共用同一样本，不能当成 15 个独立重复做 ANOVA。配对或区组设计要限制置换范围。</p></div>
+<div><h3>图上分开，差异就显著吗？</h3><p>PCoA 的轴解释率和 NMDS 的 stress 都不能判断组间差异是否显著。要结合置换 p 值和组内离散程度解读。</p></div>
+<div><h3>15 个距离能算 15 个独立重复吗？</h3><p>6 份样本可算出 15 个距离。比如 A1–A2 和 A1–B1 都用到 A1，不能把这 15 个距离当作独立观测值做普通 ANOVA。</p></div>
 </div>
-<footer class="folio"><span class="folio-num"></span><button data-jump="s21a-bray-curtis">回看 BC 距离</button><button data-reading="tests">检验条件与示例</button><button data-jump="calc-anova">先看单个指标</button></footer>
+<footer class="folio"><span class="folio-num"></span><button data-jump="s21a-bray-curtis">BC 距离</button><button data-reading="tests">检验条件</button><button data-jump="calc-anosim">ANOSIM 示例</button><button data-jump="calc-permanova">PERMANOVA 示例</button></footer>
 </section>
 <section aria-label="聚类热图中的丰度模式" class="theme-tax" data-nav="聚类热图中的丰度模式" data-part="04 · 群落组成与差异" id="s20-tax-heatmap">
 <header class="slide-head"><div class="kicker">04 · 群落组成与差异</div>
@@ -705,14 +706,23 @@ GTAC   位置 5–8</code></pre><h3>组装图</h3><p>把每个 4-mer 的前 3 �
 <article><h2>热图的标准化与聚类</h2><h3>行标准化</h3><p>若采用行 z 分数，同一行的数值先减去行均值，再除以行标准差。颜色反映该行内部的相对高低，不能直接比较不同行的绝对丰度。</p><h3>层级聚类</h3><p>按照相似程度逐步合并特征或样本，得到聚类树。距离算法、连接方式和选入的特征都会影响分支。样本聚类树不表示物种的进化关系。</p></article></template>
 <template id="read-distance">
 <article><h2>降维方法与样本距离</h2><h3>PCA 主成分分析</h3><p>从样本的特征矩阵出发，寻找样本间变异较大的方向。</p><h3>PCoA 主坐标分析</h3><p>从样本间距离出发，在低维空间里尽量保留原有的距离关系。</p><h3>NMDS 非度量多维尺度分析</h3><p>尽量保留距离的远近次序。Stress 衡量低维表示与原始距离排序的偏离程度。</p><h3>常见距离</h3><p>Bray–Curtis 考虑丰度差异，二元 Jaccard 只看是否检出。欧氏距离衡量两点的直线距离。UniFrac 考虑系统发育树，加权版本还考虑丰度。</p></article></template>
+<template id="read-alpha-anova">
+<article><h2>用 ANOVA 比较 α 多样性</h2>
+<h3>一份样本贡献一个指数值</h3>
+<p>以 Shannon 指数为例。对照组和处理组各有 3 份独立样本，得到 6 个指数值。单因素方差分析比较两组的总体均值，组内波动来自同一处理下的独立样本。</p>
+<h3>适用条件</h3>
+<p>普通单因素 ANOVA 要求样本独立、残差近似正态、各组方差相近。若有配对或重复测量，分析时要保留样本之间的对应关系。<a href="https://www.itl.nist.gov/div898/handbook/prc/section4/prc433.htm" target="_blank" rel="noopener">NIST 方差分析与均值检验</a></p>
+<h3>均值接近，群落组成也相似吗？</h3>
+<p>在前面的两属示例中，A1 和 B1 的优势属不同，Shannon 指数却相同。若关心哪些样本的群落组成更接近，就要比较样本间的距离。</p>
+</article></template>
 <template id="read-tests">
-<article><h2>三种检验的适用条件</h2>
+<article><h2>β 多样性检验的适用条件</h2>
 <h3>同一组样本，换一种图会改变检验结果吗？</h3>
 <p>例如，对照组 A 和处理组 B 各有 3 份独立样本。先计算 6 份样本的 Bray–Curtis 距离矩阵，再分别画 <a href="https://vegandevs.github.io/vegan/reference/metaMDS.html" target="_blank" rel="noopener">NMDS</a> 和 <a href="https://vegandevs.github.io/vegan/reference/wcmdscale.html" target="_blank" rel="noopener">PCoA</a> 图。两张图上点的位置可以不同。用相同的距离矩阵、分组、模型和同一套置换做 PERMANOVA，得到的 R² 和 p 值相同。换图不必重做检验。</p>
+<h3>R 和 R² 有什么区别？</h3>
+<p>ANOSIM 的 R 来自距离排名。PERMANOVA 的 R² 来自变异分解，不能把前一个 R 平方得到后一个 R²。</p>
 <h3>哪些样本可以交换组别？</h3>
 <p>独立随机分组的样本可按设计交换组别。若比较同一地块处理前后的群落，置换时只能在同一对内交换前后标签。还要检查两组样本各自在组内的分散程度，以免把组内波动的差异误解为组间位置的差异。</p>
-<h3>ANOVA · 比较单个指标的均值</h3>
-<p>独立样本各有一个响应值。普通单因素 ANOVA 假设残差近似正态，各组方差相近。若有配对或重复测量，分析时要保留样本之间的对应关系。<a href="https://www.itl.nist.gov/div898/handbook/prc/section4/prc433.htm" target="_blank" rel="noopener">NIST 方差分析与均值检验</a></p>
 <h3>ANOSIM · 比较样本间距离的秩</h3>
 <p>适合用一个分组因素判断组间距离的秩是否普遍较高。若某一组特别分散，R 也会受到影响。<a href="https://vegandevs.github.io/vegan/reference/anosim.html" target="_blank" rel="noopener">vegan 的 ANOSIM 文档</a></p>
 <h3>PERMANOVA · 估计因素解释的群落变异</h3>

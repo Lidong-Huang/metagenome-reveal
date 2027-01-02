@@ -148,8 +148,26 @@ lab("s17a-correlation-formula","pearson","用相同的基因对齐两份样本",
  ],"A1 与 A2 的 r 为 "+f(r,4)+"，A1 与 B1 为 "+f(cor(t[0],t[3]),4)+"。这里的 6 对数是 6 个基因，跨样本指标相关则以样本配对。",[table,tab("偏差乘积",["基因","u","v","uv","u²","v²"],u.map((z,i)=>[a[i][0],...[z,v[i],z*v[i],z*z,v[i]*v[i]].map(x=>f(x))])),matrix("相关矩阵",samples,t.map(x=>t.map(y=>cor(x,y))))]);
 });
 
-// 04 • Distances and ordination
+// 04 • Within-sample diversity and between-sample distances
 const ent=p=>-sum(p.map(x=>x>0?x*Math.log(x):0));
+
+// Two independent groups, n = 3 each. For F(1,4), the survival function
+// follows directly from I_(F/(F+4))(1/2,2), factored to avoid cancellation.
+function anova(x){
+ const v=x.map(ent),m=[mean(v.slice(0,3)),mean(v.slice(3))],u=mean(v);
+ const B=3*sum(m.map(x=>sq(x-u))),e=v.map((z,i)=>sq(z-m[i<3?0:1])),W=sum(e);
+ check(W>1e-14,"组内 Shannon 指数没有波动，普通 F 的分母为零。请恢复至少一组内的变化。");
+ const F=4*B/W,h=Math.sqrt(F/(F+4)),p=sq(1-h)*(1+h/2);
+ return {v,m,u,B,W,F,p,raw:tab("逐样本 H′",["样本","组别","Shannon H′","组均值","组内残差²"],v.map((z,i)=>[samples[i],samples[i][0],f(z,5),f(m[+(i>=3)],5),f(e[i],7)])),table:tab("方差分析",["来源","平方和","自由度","均方","F","p"],[["组间",f(B,7),1,f(B,7),f(F,5),f(p,5)],["组内",f(W,7),4,f(W/4,7),"—","—"],["总计",f(W+B,7),5,"—","—","—"]])};
+}
+lab("calc-shannon","anova","用 ANOVA 比较 Shannon 指数","taxa","比较两组样本的平均 α 多样性。零假设是两个处理的总体平均 Shannon 指数相同，每份样本贡献一个 H′。",a=>{
+ const x=ab(a),z=anova(x),{B,W,F,p}=z;
+ return view([
+ ["以样本为单位求分组均值","组均值 = Σ组内 H′ / 3","A 组均值 "+f(z.m[0],5)+"，B 组均值 "+f(z.m[1],5)+"，总均值 "+f(z.u,5)+"。",1],
+ ["把总波动拆成两部分","B = Σ n组(组均−总均)²　　W = Σ(H′−本组均值)²","组间平方和 B ≈ "+f(B,6)+"，组内平方和 W ≈ "+f(W,6)+"。对应自由度为 2−1 和 6−2。",2],
+ ["均方相除，再查 F 分布右尾","F = (B / 1) / (W / 4)　　p = P(F₁,₄ ≥ F观测)","F ≈ "+f(F,4)+"，p ≈ "+f(p,5)+"。Excel 可用 F.DIST.RT(F值,1,4) 复核。",2,[0,4]]
+ ],"在独立、组内正态及等方差假设下，按 0.05 水平，"+(p<.05?"有证据支持两组平均 H′ 不同。":"尚无充分证据认为两组平均 H′ 不同。")+"每组仅 3 份，主要用来练习计算。",[z.raw,z.table],bars(["A 均值","B 均值"],z.m,z.m.map(v=>f(v,4))));
+});
 
 function axes(z,mode){
  const v=z.eig.map(t=>t.l/(mode?1:5));
@@ -198,23 +216,6 @@ function permTable(z){
 function pairTable(z,labels){
  return tab("样本对",["两份样本","关系","距离","距离秩","距离²"],z.ij.map(([i,j],k)=>[labels[i]+"–"+labels[j],labels[i][0]===labels[j][0]?"组内":"组间",f(z.ds[k],4),f(z.r[k],3),f(sq(z.ds[k]),5)]).sort((a,b)=>a[3]-b[3]));
 }
-// Two independent groups, n = 3 each. For F(1,4), the survival function
-// follows directly from I_(F/(F+4))(1/2,2), factored to avoid cancellation.
-function anova(x){
- const v=x.map(ent),m=[mean(v.slice(0,3)),mean(v.slice(3))],u=mean(v);
- const B=3*sum(m.map(x=>sq(x-u))),e=v.map((z,i)=>sq(z-m[i<3?0:1])),W=sum(e);
- check(W>1e-14,"组内 Shannon 指数没有波动，普通 F 的分母为零。请恢复至少一组内的变化。");
- const F=4*B/W,h=Math.sqrt(F/(F+4)),p=sq(1-h)*(1+h/2);
- return {v,m,u,B,W,F,p,raw:tab("逐样本 H′",["样本","组别","Shannon H′","组均值","组内残差²"],v.map((z,i)=>[samples[i],samples[i][0],f(z,5),f(m[+(i>=3)],5),f(e[i],7)])),table:tab("方差分析",["来源","平方和","自由度","均方","F","p"],[["组间",f(B,7),1,f(B,7),f(F,5),f(p,5)],["组内",f(W,7),4,f(W/4,7),"—","—"],["总计",f(W+B,7),5,"—","—","—"]])};
-}
-lab("s22-anova","anova","ANOVA 适合比较什么？","taxa","比较两组样本的平均 α 多样性。零假设是两个处理的总体平均 Shannon 指数相同，每份样本贡献一个 H′。",a=>{
- const x=ab(a),z=anova(x),{B,W,F,p}=z;
- return view([
- ["以样本为单位求分组均值","组均值 = Σ组内 H′ / 3","A 组均值 "+f(z.m[0],5)+"，B 组均值 "+f(z.m[1],5)+"，总均值 "+f(z.u,5)+"。",1],
- ["把总波动拆成两部分","B = Σ n组(组均−总均)²　　W = Σ(H′−本组均值)²","组间平方和 B ≈ "+f(B,6)+"，组内平方和 W ≈ "+f(W,6)+"。对应自由度为 2−1 和 6−2。",2],
- ["均方相除，再查 F 分布右尾","F = (B / 1) / (W / 4)　　p = P(F₁,₄ ≥ F观测)","F ≈ "+f(F,4)+"，p ≈ "+f(p,5)+"。Excel 可用 F.DIST.RT(F值,1,4) 复核。",2,[0,4]]
- ],"在独立、组内正态及等方差假设下，按 0.05 水平，"+(p<.05?"有证据支持两组平均 H′ 不同。":"尚无充分证据认为两组平均 H′ 不同。")+"每组仅 3 份，主要用来练习计算。",[z.raw,z.table],bars(["A 均值","B 均值"],z.m,z.m.map(v=>f(v,4))));
-});
 lab("s22-anova","anosim","ANOSIM 怎样判断组间分离？","taxa","检验 A、B 两组之间的差异是否普遍大于各自内部的差异。每列是一份独立重复，保留组内变异。",a=>{
  const z=groupStats(ab(a));
  return view([
@@ -524,22 +525,22 @@ function setupMethods(){
  const table=(head,rows)=>'<table class="method-data"><thead><tr>'+head.map(t=>'<th>'+t+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
  const cases={
   anova:{
-   lead:"对照组 A 和处理组 B 各有三份独立样本。处理组的平均 Shannon 指数是否不同？",
+   lead:"对照组 A 和处理组 B 各有 3 份独立样本。两组的 Shannon 指数均值有差异吗？",
    title:"一个样本，一个 Shannon 指数",
    use:"单因素方差分析（ANOVA）比较各组的平均水平。每份样本提供一个数值，例如反映样本内多样性的 Shannon 指数。",
    limit:"普通 ANOVA 要求样本独立、残差近似正态、各组方差相近。每组仅三份时，这些条件很难充分核实。",
-   takeaway:"即使两组的平均 Shannon 指数接近，优势类群仍可能不同。比较群落整体组成时，要用到样本间距离。",
-   next:["calc-anosim","再看组间距离"],
+   takeaway:"两组的平均 Shannon 指数即使相近，优势类群也可能不同。接下来用 β 多样性比较样本间的群落组成。",
+   next:["s20b-beta","什么是 β 多样性？"],
    example:x=>{
     const {m,v,F,p}=anova(x);
     const values=[0,1].map(i=>[i?"B 处理":"A 对照",...v.slice(3*i,3*i+3).map(y=>f(y,3)),f(m[i],3)]);
     return table(["组别","重复 1","重复 2","重复 3","均值"],values)+
-     '<p>每个数来自一个样本。表中同一行的三个样本属于同一组，检验比较最后一列的均值。</p>'+
+     '<p>每行代表一组。判断两组均值的差异是否显著，还要看同组 3 份样本之间的波动。</p>'+
      '<strong>F = '+f(F,3)+'　p = '+f(p,4)+'</strong><p>'+(p<.05?'在假设成立时，有证据支持两组平均 Shannon 指数不同。':'按 0.05 的显著性水平，尚无充分证据表明两组平均 Shannon 指数不同。')+'</p>';
    }
   },
   anosim:{
-   lead:"沿用 A、B 两组的六份样本。用全部类群的相对丰度计算 Bray–Curtis 距离，看看同组样本是否更相似。",
+   lead:"对照组 A 和处理组 B 各有 3 份独立样本。根据 4 个属的相对丰度计算 Bray–Curtis 距离，看看同组样本是否更相似。",
    title:"把 15 对样本按距离从小到大排序",
    use:"相似性分析（ANOSIM）适合比较一个因素划分的各组。把距离从小到大排序，名次叫作秩。组间平均秩比组内高得越多，R 就越大。",
    limit:"若某一组内部特别分散，也可能影响 R。这个检验无法告诉我们处理解释了多少变异。",
@@ -569,11 +570,12 @@ function setupMethods(){
   }
  };
  for(const [id,t] of Object.entries(cases)){
-  const {o,s,panel}=illustratedLab(id,"展开模拟演算","s22-anova","三种检验怎么选");
+  const alpha=id==="anova";
+  const {o,s,panel}=illustratedLab(id,"展开模拟演算",alpha?"calc-shannon":"s22-anova",alpha?"回看 α 多样性指数":"两种检验怎么选");
   s.classList.add("method-slide");
   const forward=$(".folio button:last-child",s);
   forward.dataset.jump=t.next[0];forward.textContent=t.next[1];forward.title=t.next[1];
-  $('.folio [data-reading]',s).dataset.reading="tests";
+  $('.folio [data-reading]',s).dataset.reading=alpha?"alpha-anova":"tests";
   if(id==="anosim")forward.insertAdjacentHTML("beforebegin",'<button type="button" data-reading="anosim-report">原报告箱线图</button>');
   panel.innerHTML=`<p class="fig-lead">${t.lead}</p><div class="method-body"><div class="method-text"><h3>什么时候用？</h3><p>${t.use}</p><h3>${id==="permanova"?"怎样读结果？":"使用时要注意什么？"}</h3><p>${t.limit}</p></div><div class="method-example"><div class="method-label">模拟数据　/　每组三份独立样本</div><h3>${t.title}</h3><div class="method-values"></div></div></div><div class="fig-take"><b>${id==="anova"?"能说明什么？":id==="anosim"?"R 和 p 看什么？":"从群落到类群"}</b><span>${t.takeaway}</span></div>`;
   o.renderFigure=()=>{

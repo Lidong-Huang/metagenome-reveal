@@ -201,7 +201,7 @@
     menuGrid.appendChild(frag);
     const terms = slides.map(slide => {
       const aliases = [];
-      if (/^calc-(shannon|anova)$/.test(slide.id) || slide.id==="s22-anova")
+      if (/^calc-(shannon|anova)$/.test(slide.id))
         aliases.push("α 多样性 α多样性 alpha diversity alpha多样性 阿尔法多样性");
       if (/^calc-(beta|pcoa|stress|anosim|permanova)$/.test(slide.id) || slide.id==="s21a-phylogeny" || slide.id==="s22-anova" || slide.id==="s20b-beta")
         aliases.push("β 多样性 β多样性 beta diversity beta多样性 贝塔多样性");
