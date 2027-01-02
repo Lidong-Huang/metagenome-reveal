@@ -656,6 +656,44 @@
 <div class="explain"><div><h3>节点</h3><p>每个点代表一个类群，节点大小反映丰度。</p></div><div><h3>连线</h3><p>红线表示正相关，绿线表示负相关。线越粗，相关越强。连线数量受筛选标准影响。</p></div><div><h3>共同变化的原因</h3><p>两个类群可能同时受环境因素影响。仅凭相关网络，无法判定它们存在合作或竞争关系。</p></div></div></div>
 <footer class="folio"><span class="folio-num"></span><span class="ref">报告示例 · 原 PPT 第 24 页</span><button data-reading="rnet" type="button">R 示例</button><button data-reading="source" type="button">图表来源</button></footer>
 </section>
+<section class="theme-neutral" id="s38-method-guide" data-part="方法速查" data-nav="按研究目的选择分析方法" aria-label="按研究目的选择分析方法">
+<header class="slide-head"><div class="kicker">方法速查</div><h2>按研究目的选择<em>分析方法</em></h2></header>
+<table class="method-guide" aria-label="研究目的、分析方法与结果含义">
+<colgroup><col/><col/><col/></colgroup>
+<thead><tr><th scope="col">研究目的</th><th scope="col">适用方法</th><th scope="col">结果含义</th></tr></thead>
+<tbody class="theme-gene">
+<tr><th scope="row">比较各<u class="guide-unit">处理</u>下<span class="guide-break"></span>同一<u class="guide-object">基因</u>的丰度</th><td><u class="guide-object">基因</u>丰度定量<span class="guide-name">（TPM）</span></td><td>先计算每份<u class="guide-unit">样本</u>的 TPM，<span class="guide-break"></span>再比较各<u class="guide-unit">处理</u>的相对丰度分布</td></tr>
+<tr><th scope="row">找出各<u class="guide-unit">处理</u>共有<span class="guide-break"></span>或特有的<u class="guide-object">基因</u></th><td><u class="guide-object">基因</u>集合比较<span class="guide-name">（韦恩图）</span></td><td>哪些<u class="guide-object">基因</u>在各<u class="guide-unit">处理</u>都检出，<span class="guide-break"></span>哪些仅在某一<u class="guide-unit">处理</u>检出</td></tr>
+</tbody>
+<tbody class="theme-tax">
+<tr><th scope="row">比较不同<u class="guide-unit">处理</u>的<span class="guide-break"></span>优势<u class="guide-object">类群</u></th><td><u class="guide-object">群落</u>组成<span class="guide-name">（堆叠柱状图）</span></td><td>各<u class="guide-unit">处理</u>的<u class="guide-object">群落</u>组成<span class="guide-break"></span>及优势<u class="guide-object">类群</u>的相对丰度</td></tr>
+<tr><th scope="row">估计单份<u class="guide-unit">样本</u>的<span class="guide-break"></span><u class="guide-object">物种</u>总数</th><td>α 多样性<span class="guide-sep"> · </span><span class="guide-name">Chao1</span></td><td>估计<u class="guide-object">物种</u>丰富度，<span class="guide-break"></span>包括可能未检出的<u class="guide-object">物种</u></td></tr>
+<tr><th scope="row">综合衡量<u class="guide-unit">样本</u>内<span class="guide-break"></span><u class="guide-object">物种</u>数与均匀度</th><td>α 多样性<span class="guide-sep"> · </span><span class="guide-name">Shannon H′</span></td><td><u class="guide-object">物种</u>更多或分布更均匀时，<span class="guide-break"></span>H′ 通常更高</td></tr>
+<tr><th scope="row">判断少数<u class="guide-object">物种</u><span class="guide-break"></span>是否占优势</th><td>α 多样性<span class="guide-sep"> · </span><span class="guide-name">Simpson D</span></td><td>D 越高，<u class="guide-unit">样本</u>内的丰度<span class="guide-break"></span>越集中在少数<u class="guide-object">物种</u>上</td></tr>
+<tr><th scope="row">检验不同<u class="guide-unit">处理</u>的<span class="guide-break"></span>α 多样性差异</th><td>单因素方差分析<span class="guide-name">（ANOVA）</span></td><td>每份<u class="guide-unit">样本</u>提供一个指数值，<span class="guide-break"></span>检验各<u class="guide-unit">处理</u>的指数均值差异</td></tr>
+</tbody>
+<tbody class="theme-neutral">
+<tr><th scope="row">衡量<u class="guide-unit">样本</u>间的<span class="guide-break"></span><u class="guide-object">群落</u>组成差异</th><td>β 多样性<span class="guide-sep"> · </span><span class="guide-name">Bray–Curtis 距离</span></td><td>距离越大，两份<u class="guide-unit">样本</u>的<span class="guide-break"></span><u class="guide-object">群落</u>组成差异越大</td></tr>
+<tr><th scope="row">考虑<u class="guide-object">物种</u>亲缘<span class="guide-break"></span>比较<u class="guide-object">群落</u>差异</th><td>β 多样性<span class="guide-sep"> · </span><span class="guide-name">UniFrac 距离</span></td><td>两份<u class="guide-unit">样本</u>在系统发育树上<span class="guide-break"></span>所涵盖分支的差异</td></tr>
+<tr><th scope="row">观察<u class="guide-unit">样本</u>是否<span class="guide-break"></span>按<u class="guide-unit">处理</u>聚集</th><td>排序图<span class="guide-sep"> · </span><span class="guide-name">PCA、PCoA、NMDS</span></td><td>不同<u class="guide-unit">处理</u>的<u class="guide-unit">样本</u>有无分离趋势，<span class="guide-break"></span>显著性需另做检验</td></tr>
+<tr><th scope="row">检验<u class="guide-unit">处理</u>间距离<span class="guide-break"></span>是否普遍更大</th><td>相似性分析<span class="guide-name">（ANOSIM）</span></td><td>比较<u class="guide-unit">处理</u>间与<u class="guide-unit">处理</u>内的距离秩，<span class="guide-break"></span>R 反映分离程度</td></tr>
+<tr><th scope="row">估计<u class="guide-unit">处理</u>能解释<span class="guide-break"></span>多少<u class="guide-object">群落</u>变异</th><td>置换多元方差分析<span class="guide-name">（PERMANOVA）</span></td><td>R² 表示<u class="guide-unit">处理</u>解释的变异比例，<span class="guide-break"></span>置换 p 值用于检验<u class="guide-unit">处理</u>效应</td></tr>
+</tbody>
+<tbody class="theme-tax">
+<tr><th scope="row">比较不同<u class="guide-unit">处理</u>下<span class="guide-break"></span>某个<u class="guide-object">属</u>的丰度</th><td>单<u class="guide-object">类群</u>差异检验<span class="guide-name">与箱线图</span></td><td>箱线图显示各<u class="guide-unit">处理</u>的丰度分布，<span class="guide-break"></span>检验结果反映差异是否显著</td></tr>
+<tr><th scope="row">筛选能区分<span class="guide-break"></span>不同<u class="guide-unit">处理</u>的<u class="guide-object">类群</u></th><td>差异特征筛选<span class="guide-name">（LEfSe）</span></td><td>候选<u class="guide-object">类群</u>在哪个<u class="guide-unit">处理</u>富集，<span class="guide-break"></span>区分<u class="guide-unit">处理</u>的能力有多强</td></tr>
+</tbody>
+<tbody class="theme-function">
+<tr><th scope="row">比较各<u class="guide-unit">处理</u>的<span class="guide-break"></span><u class="guide-object">群落</u><u class="guide-object">功能</u>潜力</th><td><u class="guide-object">功能</u>注释与丰度汇总<span class="guide-name">（KEGG）</span></td><td>哪些<u class="guide-object">功能基因</u>在某<u class="guide-unit">处理</u>更丰富，<span class="guide-break"></span>实际活性需另测</td></tr>
+<tr><th scope="row">识别一项<u class="guide-object">功能</u>的<span class="guide-break"></span>主要贡献<u class="guide-object">类群</u></th><td><u class="guide-object">功能</u>贡献分析<span class="guide-name">（Circos 弦图）</span></td><td>各<u class="guide-object">类群</u>在该<u class="guide-object">功能基因</u>总丰度中<span class="guide-break"></span>所占的份额</td></tr>
+</tbody>
+<tbody class="theme-link">
+<tr><th scope="row">找出与检测指标<span class="guide-break"></span>相关的<u class="guide-object">类群</u></th><td>Spearman 秩相关<span class="guide-name">（热图）</span></td><td><u class="guide-object">类群</u>丰度与指标跨<u class="guide-unit">样本</u><span class="guide-break"></span>关联的方向和强度</td></tr>
+<tr><th scope="row">找出共同变化<span class="guide-break"></span>的微生物<u class="guide-object">类群</u></th><td><u class="guide-object">类群</u>相关网络</td><td>哪些<u class="guide-object">类群</u>同向或反向变化，<span class="guide-break"></span>不能据此推断互作</td></tr>
+</tbody>
+</table>
+<footer class="folio"><span class="folio-num"></span><span class="guide-example"><u class="guide-object">物种</u>丰度表中，每行代表一个<u class="guide-object">物种</u>，每列代表一份<u class="guide-unit">样本</u>。<span class="guide-break"></span>A1、A2、A3 是<u class="guide-unit">处理</u> A 的三份独立<u class="guide-unit">样本</u>。</span></footer>
+</section>
 <section class="theme-closing closing" id="s39-closing" data-part="结束页" data-nav="联系方式 · 黄利东" aria-label="内蒙古农业大学 黄利东 联系方式">
 <button class="diatom-photo" type="button" data-picture="assets/diatom-csiro-7632.jpg" aria-label="放大硅藻扫描电镜照片"><img src="assets/diatom-csiro-7632.jpg" alt="硅藻的扫描电子显微镜照片，CSIRO ScienceImage 7632" width="1861" height="1220"/></button>
 <div class="contact-details">
